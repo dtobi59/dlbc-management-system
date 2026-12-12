@@ -31,14 +31,14 @@ All application tables use the `dlbc_` prefix. SQLAlchemy Core table definitions
 
 ```mermaid
 erDiagram
-    LOCATIONS ||--o{ PEOPLE : location
+    LOCATIONS |o--o{ PEOPLE : location
     PEOPLE ||--o{ PERSON_UNITS : membership
     UNITS ||--o{ PERSON_UNITS : unit
     LOCATIONS ||--o{ ATTENDANCE : location
     SERVICE_TYPES ||--o{ ATTENDANCE : service
     SERVICE_TYPES ||--o{ WEEKLY_SERVICES : schedule
     ATTENDANCE ||--|| OFFERINGS : amount
-    LOCATIONS ||--o{ NEWCOMERS : location
+    LOCATIONS |o--o{ NEWCOMERS : location
     LOCATIONS ||--o{ ROSTERS : location
     SERVICE_TYPES ||--o{ ROSTERS : service
     ROSTERS ||--o{ ROSTER_ASSIGNMENTS : slots
@@ -54,3 +54,9 @@ A directory/newcomer location may be omitted. An attendance record requires a da
 The original UI uses freely entered location, unit, service and worker labels. Locations, units and services use names as keys to preserve existing values, rather than inventing location IDs or merging names. Worker and follow-up labels remain text because the source accepts arbitrary names. Some optional date fields remain text (notably activity date ranges). Profile roles are separate from the informational directory accessRole; they are not inferred from a person's record. The unit join table preserves duplicates and ordering allowed by V2. Additional arbitrary JSON properties accepted by V2 are not accepted by V3; incompatible legacy data aborts migration rather than being silently lost. This is a normalized core schema, not a claim that every free-text field is fully normalized.
 
 RLS and revoked `PUBLIC`, `anon`, `authenticated` table grants prevent direct browser access under those roles. These are deny-by-default tables accessed by a trusted backend; no browser CRUD policies or location-specific authorization have been introduced. The database owner retains administrative control. The revision and audit event are committed atomically with the module change. Audit records are not tamper-proof against database administrators.
+
+## Integrity review
+
+The attendance expression index enforces one session per date and lowercased location and service. Composite keys identify quarter children. Deleting a parent cascades to its dependent assignments, plan children, memberships or offering. Shared labels remain after removals. Revision, policy and audit are independent tables. The API validates roles independently of directory labels. The audit actor is historical text, not a cascading profile reference.
+
+Check query plans before adding indexes to frequently rewritten tables. The current snapshot reads scan complete modules. PostgreSQL integration checks failed import rollback, profile and legacy data preservation, grants and the intentional downgrade refusal. A database owner can bypass RLS. Review inherited privileges and existing policies separately in staging.

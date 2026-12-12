@@ -23,7 +23,21 @@ def test_postgres_upgrade_rls_and_write():
                 conn.execute(text(f'CREATE ROLE {role} NOLOGIN'))
     state = copy.deepcopy(DEFAULT)
     state['attendance'] = [sample_attendance()]
-    legacy_database(url,state)
+    state["people"]=[{"id":"p","category":"Worker","fullName":"Synthetic","units":["Music"]}]
+    invalid=copy.deepcopy(state)
+    invalid["people"][0]["unknown"]="incompatible"
+    legacy_database(url,invalid)
+    with pytest.raises(ValueError,match="Unsupported fields"):
+        with engine.begin() as conn:
+            cfg = Config("alembic.ini")
+            cfg.attributes["connection"] = conn
+            command.upgrade(cfg,"head")
+    assert set(inspect(engine).get_table_names())=={"dlbc_profiles","dlbc_portal_state"}
+    from sqlalchemy import Table, MetaData
+    legacy=Table("dlbc_portal_state",MetaData(),autoload_with=engine)
+    with engine.begin() as conn:
+        assert conn.scalar(select(legacy.c.data))==invalid
+        conn.execute(legacy.update().where(legacy.c.id==1).values(data=state))
     with engine.begin() as conn:
         cfg = Config('alembic.ini')
         cfg.attributes['connection'] = conn
@@ -36,6 +50,12 @@ def test_postgres_upgrade_rls_and_write():
             assert conn.execute(text('SELECT relrowsecurity FROM pg_class WHERE oid=to_regclass(:name)'),{'name':name}).scalar_one()
             for role in ('anon','authenticated'):
                 assert not conn.execute(text("SELECT has_table_privilege(:role,:name,'SELECT,INSERT,UPDATE,DELETE')"),{'role':role,'name':name}).scalar_one()
+        assert conn.scalar(select(m.profiles.c.role).where(m.profiles.c.id=="old-user"))=="usher_entry"
+        assert conn.scalar(select(legacy.c.data))==state
+    with pytest.raises(RuntimeError,match="Unsafe downgrade"):
+        with engine.begin() as conn:
+            cfg.attributes["connection"]=conn
+            command.downgrade(cfg,"base")
     assert put(c,'attendance',[]).status_code == 200
     assert c.get('/state').json()['version'] == 20
     assert c.get('/state').json()['data']['activityLog'][0]['actorId'] == 'admin'
