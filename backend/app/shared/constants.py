@@ -1,3 +1,5 @@
+from typing import Any
+
 MODULES = {
     "people": "directory",
     "weeklyServices": "plansAndNotices",
@@ -17,7 +19,7 @@ COUNTS = [
     "visitorMale",
     "visitorFemale",
 ]
-DEFAULT = dict(
+DEFAULT: dict[str, Any] = dict(
     people=[],
     weeklyServices=[
         {

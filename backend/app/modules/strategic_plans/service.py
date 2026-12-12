@@ -1,4 +1,5 @@
 import copy
+
 from app.core.exceptions import fail
 from app.shared.validation import index, required
 

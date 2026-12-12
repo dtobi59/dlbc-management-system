@@ -5,7 +5,10 @@ Only the changed domain is rewritten; audit events are appended separately.
 """
 
 from datetime import date
-from sqlalchemy import select, insert, delete, update, func
+from typing import Any
+
+from sqlalchemy import Table, delete, func, insert, select
+
 from app.core import models as m
 
 
@@ -47,7 +50,7 @@ def put(conn, table, row, position=None, *, extra=(), **fixed):
 
 
 def sync_references(conn, module, value):
-    names = {}
+    names: dict[Table, set[str]] = {}
     for row in value:
         for field, table in (
             ("location", m.locations),
@@ -172,8 +175,8 @@ def read_state(conn, role=None):
             return []
         return rows(conn, table)
 
-    data = {}
-    links = {}
+    data: dict[str, Any] = {}
+    links: dict[str, list[str]] = {}
     for r in fetch(m.person_units):
         links.setdefault(r["person_id"], []).append(r["unit"])
     data["people"] = [
@@ -191,7 +194,7 @@ def read_state(conn, role=None):
         result["offeringPln"] = amounts[r["id"]]
         data["attendance"].append(result)
     data["newcomers"] = [wire(r) for r in fetch(m.newcomers)]
-    slots = {}
+    slots: dict[str, list[dict]] = {}
     for r in fetch(m.assignments):
         slots.setdefault(r["roster_id"], []).append(wire(r, "roster_id"))
     data["rosters"] = [

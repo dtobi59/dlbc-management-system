@@ -1,10 +1,12 @@
 import os
 import re
+
 import httpx
 from fastapi import Header
 from sqlalchemy import select
-from app.core.models import profiles
+
 from app.core.exceptions import fail
+from app.core.models import profiles
 
 
 def identity_provider(engine):

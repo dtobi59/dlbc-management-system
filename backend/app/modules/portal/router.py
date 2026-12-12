@@ -1,9 +1,10 @@
-from app.core.exceptions import fail
-from fastapi import Query, APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy import text
+
+from app.core.exceptions import fail
 from app.core.permissions import view
-from app.shared.schemas import Change
 from app.modules.portal import repository, service
+from app.shared.schemas import Change
 
 
 def build_router(engine, identity, lock):

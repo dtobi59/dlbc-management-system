@@ -1,9 +1,9 @@
 from pathlib import Path
+
 from alembic import command
 from alembic.config import Config
 from alembic.script import ScriptDirectory
-from sqlalchemy import create_engine, event, text, inspect
-from app.core.models import profiles, metadata
+from sqlalchemy import create_engine, event, inspect, text
 
 
 def make_engine(url):

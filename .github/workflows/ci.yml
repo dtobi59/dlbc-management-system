@@ -1,12 +1,20 @@
 name: CI
-on:
-  push:
-  pull_request:
+on: [push, pull_request]
 permissions:
   contents: read
 jobs:
   backend:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 127.0.0.1:5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
     defaults:
       run:
         working-directory: backend
@@ -15,8 +23,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -r requirements.txt
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check app && ruff format --check app
+      - run: mypy app
       - run: python -m pytest -q
+        env:
+          DLBC_TEST_POSTGRES_URL: postgresql+psycopg://postgres@127.0.0.1:5432/postgres
+      - run: pip-audit -r requirements.txt
   frontend:
     runs-on: ubuntu-latest
     defaults:
@@ -27,5 +40,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium --only-shell
+      - run: npm test
       - run: npm run build
+      - run: npm audit --audit-level=high

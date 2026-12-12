@@ -1,15 +1,18 @@
-import threading
-import os
-from collections import OrderedDict
-import logging
 import json
+import logging
+import os
+import threading
+from collections import OrderedDict
+from time import monotonic
+
+from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
-from time import monotonic
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-from app.core.config import database_url as configured_url, cors_origins
+
+from app.core.config import cors_origins
+from app.core.config import database_url as configured_url
 from app.core.database import initialize
 from app.modules.auth.dependencies import identity_provider
 from app.modules.portal.router import build_router
@@ -34,7 +37,7 @@ def create_app(database_url=None):
         return JSONResponse({"detail": "Database unavailable"}, 503)
 
     limit = int(os.getenv("REQUESTS_PER_MINUTE", "120"))
-    buckets = OrderedDict()
+    buckets: OrderedDict[str, tuple[float, int]] = OrderedDict()
 
     @app.middleware("http")
     async def observe(request, call_next):

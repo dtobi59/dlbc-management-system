@@ -1,20 +1,19 @@
 """Relational persistence schema (SQLAlchemy 2.0 Core)."""
 
 from sqlalchemy import (
-    MetaData,
-    Table,
-    Column,
-    Text,
-    Integer,
     BigInteger,
     Boolean,
+    CheckConstraint,
+    Column,
     Date,
-    Numeric,
     ForeignKey,
     ForeignKeyConstraint,
-    CheckConstraint,
-    UniqueConstraint,
     Index,
+    Integer,
+    MetaData,
+    Numeric,
+    Table,
+    Text,
     func,
 )
 

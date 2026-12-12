@@ -1,8 +1,7 @@
-from app.core.models import audit
-from app.modules.portal.relational import wire
 from sqlalchemy import select, update
-from app.core.models import revision
-from app.modules.portal.relational import read_state, replace, append_audit
+
+from app.core.models import audit, revision
+from app.modules.portal.relational import append_audit, read_state, replace, wire
 
 
 def load(conn, lock=False, role=None):

@@ -1,18 +1,20 @@
 import copy
-from sqlalchemy.exc import IntegrityError, DataError, StatementError
+
+from sqlalchemy.exc import DataError, IntegrityError
+
 from app.core.exceptions import fail
 from app.core.permissions import editable, offering, view
-from app.shared.constants import MODULES, DEFAULT
-from app.shared.schemas import Change
-from app.shared.validation import index
-from app.modules.strategic_plans.service import validate_plans, strip_status
+from app.modules.attendance.service import validate as validate_attendance
 from app.modules.audit.service import record
-from app.modules.portal import repository
 from app.modules.directory.service import validate as validate_directory
 from app.modules.newcomers.service import validate as validate_newcomers
-from app.modules.attendance.service import validate as validate_attendance
-from app.modules.services.service import validate as validate_services
+from app.modules.portal import repository
 from app.modules.rosters.service import validate as validate_rosters
+from app.modules.services.service import validate as validate_services
+from app.modules.strategic_plans.service import strip_status, validate_plans
+from app.shared.constants import DEFAULT, MODULES
+from app.shared.schemas import Change
+from app.shared.validation import index
 
 VALIDATORS = dict(
     people=validate_directory,
