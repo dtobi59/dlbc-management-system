@@ -1,6 +1,8 @@
 from pydantic import BaseModel
 from typing import Any
 
+
 class Change(BaseModel):
-    version:int
-    value:Any
+    model_config = {"strict": True, "extra": "forbid"}
+    version: int
+    value: Any
