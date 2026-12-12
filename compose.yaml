@@ -1,0 +1,36 @@
+# Local synthetic data only. No database port is published.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: ${LOCAL_DB_PASSWORD:?set a random local alphanumeric password}
+    volumes:
+      - localdata:/var/lib/postgresql/data
+      - ./dev-roles.sql:/docker-entrypoint-initdb.d/roles.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  api:
+    build: backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://postgres:${LOCAL_DB_PASSWORD}@db:5432/postgres
+      SUPABASE_URL: ${VITE_SUPABASE_URL:-https://synthetic.invalid}
+      SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY:-fixture}
+      CORS_ORIGINS: http://127.0.0.1:15877
+    command: ["sh","-c","alembic upgrade head && exec uvicorn main:app --host 0.0.0.0 --no-access-log"]
+    ports: ["127.0.0.1:18087:8000"]
+  web:
+    build:
+      context: frontend
+      args:
+        VITE_API_URL: http://127.0.0.1:18087
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:-https://synthetic.invalid}
+        VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY:-fixture}
+    ports: ["127.0.0.1:15877:8080"]
+volumes:
+  localdata:
