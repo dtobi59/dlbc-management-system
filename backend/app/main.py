@@ -1,4 +1,6 @@
 import threading
+import os
+from collections import OrderedDict
 import logging
 import json
 from fastapi.exceptions import RequestValidationError
@@ -31,9 +33,27 @@ def create_app(database_url=None):
     async def db_failure(request, exc):
         return JSONResponse({"detail": "Database unavailable"}, 503)
 
+    limit = int(os.getenv("REQUESTS_PER_MINUTE", "120"))
+    buckets = OrderedDict()
+
     @app.middleware("http")
     async def observe(request, call_next):
         start = monotonic()
+        if (
+            request.url.path not in ("/health", "/ready", "/live")
+            and request.method != "OPTIONS"
+        ):
+            ip = request.client.host if request.client else "unknown"
+            since, count = buckets.pop(ip, (start, 0))
+            if start - since >= 60:
+                since, count = start, 0
+            buckets[ip] = (since, count + 1)
+            if len(buckets) > 10000:
+                buckets.popitem(last=False)
+            if count >= limit:
+                return JSONResponse(
+                    {"detail": "Too many requests"}, 429, headers={"Retry-After": "60"}
+                )
         response = await call_next(request)
         response.headers["Cache-Control"] = "no-store"
         logging.getLogger("uvicorn.error").info(

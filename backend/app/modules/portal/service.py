@@ -81,6 +81,7 @@ def write(engine, lock, module: str, payload: Change, actor):
             if not edit and not (
                 role == "usher_entry"
                 and module in ("attendance", "newcomers")
+                and [k for k in after if k in before] == list(before)
                 and not removed
                 and not changed
             ):
