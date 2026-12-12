@@ -44,3 +44,18 @@ def test_audit_page(client):
     assert len(c.get("/audit?limit=1").json()["items"]) == 1
     actor["role"] = "full_access"
     assert c.get("/audit").status_code == 403
+
+
+def test_probes(client, monkeypatch):
+    from sqlalchemy.exc import OperationalError
+
+    c, _ = client
+    assert c.get("/ready").status_code == 200
+
+    def unavailable():
+        raise OperationalError("private", {}, Exception("private"))
+
+    monkeypatch.setattr(c.app.state.engine, "connect", unavailable)
+    assert c.get("/live").status_code == 200
+    result = c.get("/ready")
+    assert result.status_code == 503 and "private" not in result.text

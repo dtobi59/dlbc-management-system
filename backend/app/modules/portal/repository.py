@@ -27,3 +27,7 @@ def save(conn, previous_version, state, module, events):
 def audit_page(conn, limit, offset):
     query = select(audit).order_by(audit.c.position.desc()).limit(limit).offset(offset)
     return [wire(dict(row)) for row in conn.execute(query).mappings()]
+
+
+def check_ready(conn):
+    conn.execute(select(revision.c.version).where(revision.c.id == 1)).scalar_one()

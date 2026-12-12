@@ -9,6 +9,16 @@ from app.modules.portal import repository, service
 def build_router(engine, identity, lock):
     router = APIRouter()
 
+    @router.get("/live")
+    def live():
+        return {"status": "alive"}
+
+    @router.get("/ready")
+    def ready():
+        with engine.connect() as conn:
+            repository.check_ready(conn)
+        return {"status": "ready"}
+
     @router.get("/health")
     def health():
         with engine.connect() as conn:
