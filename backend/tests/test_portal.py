@@ -75,3 +75,37 @@ def test_concurrency_and_audit(client):
 
 def test_real_public_and_bad_header(tmp_path):
     c=TestClient(create_app('sqlite:///'+str(tmp_path/'real.db'))); assert c.get('/state').json()['actor']['role']=='public_member'; assert c.get('/state',headers={'Authorization':'invalid'}).status_code==401
+
+def test_usher_append_preserves_existing_offering(client):
+    c, actor = client
+    assert write(c, 'attendance', [attendance()]).status_code == 200
+    actor['role'] = 'usher_entry'
+    rows = c.get('/state').json()['data']['attendance']
+    second = {**attendance(), 'id': 'a2', 'date': '2026-12-13'}
+    assert write(c, 'attendance', rows + [second]).status_code == 200
+    actor['role'] = 'head_pastor'
+    assert [r['offeringPln'] for r in c.get('/state').json()['data']['attendance']] == [30, 0]
+
+
+def test_unknown_module(client):
+    c, _ = client
+    assert write(c, 'unknown', []).status_code == 404
+
+
+def test_invalid_policy(client):
+    c, _ = client
+    assert write(c, 'faPolicy', {'canEdit': True}).status_code == 422
+
+
+def test_duplicate_record_ids(client):
+    c, _ = client
+    assert write(c, 'attendance', [attendance(), attendance()]).status_code == 422
+
+
+def test_directory_contacts_redacted(client):
+    c, actor = client
+    person = {'id': 'p1', 'fullName': 'Example', 'category': 'Member', 'units': [], 'phone': 'example', 'address': 'example'}
+    assert write(c, 'people', [person]).status_code == 200
+    actor['role'] = 'full_access'
+    row = c.get('/state').json()['data']['people'][0]
+    assert row['phone'] == row['address'] == ''
