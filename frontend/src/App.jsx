@@ -120,9 +120,36 @@ const TREND_SERIES_OPTIONS = [
   { key: 'visitorFemale', label: 'Visitor Female', color: '#c026d3', fill: 'rgba(192, 38, 211, 0.12)' }
 ];
 export default function App() {
+  const [session, setSession] = useState(undefined);
+  const [notice, setNotice] = useState('');
+  useEffect(() => {
+    const {data: {subscription}} = supabase.auth.onAuthStateChange((event, next) => {
+      setSession(next);
+      if (next) setNotice('');
+    });
+    return () => subscription.unsubscribe();
+  }, []);
+  const leave = async (message = '') => {
+    setSession(null);
+    setNotice(message);
+    try {
+      const {error} = await supabase.auth.signOut();
+      if (error) throw error;
+    } catch {
+      setNotice('Sign-out could not be confirmed. Clear site data before leaving this device.');
+    }
+  };
+  if (session === undefined) return <div className="p-8">Loading portal...</div>;
+  return <Portal key={session?.user.id || 'public'} session={session} leave={leave} notice={notice}/>;
+}
+
+function Portal({session, leave, notice}) {
   const [snapshot, setSnapshot] = useState(null);
   const snapshotRef = useRef(null);
-  const tokenRef = useRef(null);
+  const tokenRef = useRef(session?.access_token);
+  const mounted = useRef(true);
+  const signingIn = useRef(false);
+  useEffect(() => { tokenRef.current = session?.access_token; }, [session]);
   const busyRef = useRef(false);
   const [busy, setBusy] = useState(false);
   const [serverError, setServerError] = useState('');
@@ -134,16 +161,22 @@ export default function App() {
   const [logActionFilter, setLogActionFilter] = useState('ALL');
   const [logActorFilter, setLogActorFilter] = useState('ALL');
   const apply = value => { snapshotRef.current = value; setSnapshot(value); };
-  const reload = async (token = tokenRef.current) => apply(await api('/state', {}, token));
+  const reload = async () => {
+    const token = tokenRef.current;
+    try {
+      const result = await api('/state', {}, token);
+      if (mounted.current && (!snapshotRef.current || result.version >= snapshotRef.current.version)) apply(result);
+    } catch (error) {
+      if (mounted.current && token && token === tokenRef.current && [401,403].includes(error.status)) {
+        await leave(error.status === 401 ? 'Session expired. Please sign in again.' : 'Account access unavailable.');
+      }
+      throw error;
+    }
+  };
   useEffect(() => {
-    supabase.auth.getSession().then(async ({data}) => {
-      tokenRef.current = data.session?.access_token || null;
-      try { await reload(); } catch (e) { setServerError(e.message); }
-    });
-    const {data: {subscription}} = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === 'TOKEN_REFRESHED') tokenRef.current = session?.access_token || null;
-    });
-    return () => subscription.unsubscribe();
+    mounted.current = true;
+    reload().catch(e => setServerError(e.message));
+    return () => { mounted.current = false; snapshotRef.current = null; };
   }, []);
   const save = async (module, change) => {
     if (!snapshotRef.current || busyRef.current) return;
@@ -293,19 +326,14 @@ export default function App() {
 
   const handleNameChange = () => {};
   const handleUnlockSubmit = async e => {
-    e.preventDefault(); setPasscodeError('');
+    e.preventDefault(); if (signingIn.current) return; signingIn.current = true; setPasscodeError('');
     try {
-      const {data, error} = await supabase.auth.signInWithPassword({email, password:passcodeInput});
+      const {error} = await supabase.auth.signInWithPassword({email, password:passcodeInput});
       if (error) throw error;
-      tokenRef.current = data.session.access_token;
-      await reload(); setPasscodeInput(''); setShowUnlockModal(false);
-    } catch (e) { await supabase.auth.signOut(); tokenRef.current = null; setPasscodeError(e.message); }
+    } catch (e) { setPasscodeError(e.message); }
+    finally { signingIn.current = false; setPasscodeInput(''); }
   };
-  const handleLockToPublic = async () => {
-    await supabase.auth.signOut(); tokenRef.current = null;
-    apply(null); setActiveTab('overview'); setIsEditingServices(false);
-    try { await reload(); } catch(e) { setServerError(e.message); }
-  };
+  const handleLockToPublic = () => leave();
   const [analyticsLocation, setAnalyticsLocation] = useState('');
   const [analyticsChartType, setAnalyticsChartType] = useState('trend');
   const [analyticsServiceFilter, setAnalyticsServiceFilter] = useState('');
@@ -1119,6 +1147,7 @@ export default function App() {
       )}
 
       <main className="max-w-7xl mx-auto px-4 py-6 space-y-6" inert={busy ? true : undefined}>
+        {notice && <div role="alert" className="p-3 bg-amber-100">{notice}</div>}
         {serverError && <div role="alert" className="p-3 bg-red-100 text-red-800">{serverError}</div>}
         <button onClick={() => reload().catch(e => setServerError(e.message))} className="text-sm underline">Refresh shared records</button>
         <div className="bg-white border border-[#dce3f0] border-l-4 border-l-[#0d2247] rounded-2xl p-5 shadow-xs flex flex-col md:flex-row md:items-center md:justify-between gap-4">

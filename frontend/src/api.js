@@ -4,6 +4,6 @@ export async function api(path, options = {}, token) {
   const response = await fetch((import.meta.env.VITE_API_URL || 'http://localhost:8000') + path, {
     ...options, headers: {'Content-Type':'application/json', ...(token ? {Authorization:`Bearer ${token}`} : {})}
   });
-  if (!response.ok) { const error = await response.json().catch(() => ({})); throw new Error(typeof error.detail === 'string' ? error.detail : `Request failed (${response.status})`); }
+  if (!response.ok) { const error = await response.json().catch(() => ({})); throw Object.assign(new Error(typeof error.detail === 'string' ? error.detail : `Request failed (${response.status})`), {status: response.status}); }
   return response.json();
 }
