@@ -1,2 +1,43 @@
-.....................                                                    [100%]
-21 passed in 0.88s
+DLBC V3 local verification | 2026-12-12
+
+Backend (Python 3.12)
+  pytest with disposable PostgreSQL 16 and temporary SQLite databases
+  50 passed, 0 failed, 0 skipped in 53.26 seconds
+  One Starlette TestClient deprecation warning about httpx.
+  Simulated provider responses, role overrides and synthetic data only.
+  Ruff lint and format passed. mypy checked 34 application files.
+  pip-audit reported no known vulnerabilities for requirements.txt.
+
+Frontend (Node 22)
+  4 Playwright Chromium tests passed against synthetic state and auth routes.
+  Vite production build succeeded. Main JS chunk 600.69 kB, gzip 157.44 kB.
+  npm audit reported zero known vulnerabilities.
+
+GitHub Actions
+  Commit 0335581, run 48988229426, backend and frontend jobs successful.
+  https://github.com/dtobi59/dlbc-management-system/actions/runs/48988229426
+
+Local synthetic Locust benchmark
+  4 users, ramp 2/s, configured duration 20 seconds, empty SQLite, public reads.
+  Locust 2.48.0 started at 15:51:35.658 and reached time limit at 15:51:52.111.
+  291 requests, approximately 17.7 requests/s over this logged interval.
+  Locust exited successfully with no request failures (0%).
+  Route          requests    p50 ms    p95 ms    p99 ms
+  /ready               50         7        22        62
+  /state              241        13        50       120
+  Combined            291        12        45       120
+  The first runner hit a Windows file lock on cleanup. These results use the
+  corrected runner with explicit shutdown. This is not a capacity estimate.
+  Hosted database latency, writes, large datasets and authentication unmeasured.
+
+Container smoke test
+  Docker Compose on 127.0.0.1 ports 15877 and 18087, fresh PostgreSQL.
+  Readiness and browser GET /state returned HTTP 200.
+  Chromium opened the real React sign-in form. No live credentials used.
+  Original development ports were occupied. Dedicated ports and readiness
+  polling resolved the startup check. The temporary stack was removed.
+
+Unverified
+  Live Supabase identities, hosted policies, real token refresh and revocation,
+  end-to-end editing across all modules, full responsive and accessibility review,
+  restore from real backups, legal sign-off, staging load and Azure deployment.

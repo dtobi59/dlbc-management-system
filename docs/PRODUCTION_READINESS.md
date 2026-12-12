@@ -18,3 +18,20 @@
 The active relational schema, SQLAlchemy Core transactions, Supabase profile roles and API shape match the V3 design. Directory role labels grant no permissions. The global version prevents stale writes. Preserve offering redaction, plan execution rights and append-only usher entry. Retained V2 data and backups need their own retention deadlines.
 
 Before release verify real role provisioning, token lifecycle, provider outage handling, browser isolation, direct database access denial, backup restoration and expected peak load in staging. Record controller decisions, incident owner and retention periods. No automatic downgrade is available. See the final test record for executed checks.
+
+## Remediation review
+
+The table above records the initial audit. The release remains on hold for the public visibility decision, staging checks and operational sign-off.
+
+| Commit | Verified change |
+|---|---|
+| a416d5e | Retired duplicate V2 entry point, isolated public reads, batched reference lookups, added strict envelopes and paginated audit access |
+| 72cfd0e | Provider error classification, usher order protection, exact origin checks and bounded process-local throttling |
+| 2fce7e8 | PostgreSQL rollback and legacy preservation tests |
+| 2ee9494 and 11dc32b | React session reset and synthetic browser and role tests |
+| 4830fcf | Readiness, liveness and local read benchmark |
+| 0335581 | Automated PostgreSQL, Chromium, Ruff, mypy and advisory checks |
+
+The local container smoke test at 654f7d0 verified the public React flow against a newly migrated database. It did not authenticate against Supabase.
+
+Remaining engineering limits include global write serialization, reference table scans, full module rewrites, unbounded authorized snapshot size, a large React bundle and provider round trips. Set gateway payload limits before exposure. Test identities and recovery procedures in a separate environment. [Test results](../TEST_RESULTS.txt) record scope and limitations.

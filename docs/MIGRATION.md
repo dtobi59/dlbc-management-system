@@ -43,3 +43,7 @@ Automatic downgrade is intentionally disabled: reversing the migration after acc
 ## Local PostgreSQL integration test
 
 CI provisions a disposable PostgreSQL 16 database and runs `tests/test_postgres.py`. To run locally, point `DLBC_TEST_POSTGRES_URL` at a NEW EMPTY disposable PostgreSQL database using an account allowed to create roles. The test creates `anon` and `authenticated` roles if needed, seeds a synthetic V2 state, migrates it, checks RLS and revoked grants, and exercises the API. Never point this variable at a real Supabase database. The test intentionally leaves the disposable test schema in place; discard the test database after the run. Without the variable it is skipped.
+
+## Failure rehearsal
+
+The PostgreSQL fixture first attempts to import an incompatible synthetic field. It checks that failed DDL leaves only the original tables, verifies the source JSON, corrects the synthetic fixture and imports again. It checks the preserved profile and legacy copy, then verifies downgrade refusal and a subsequent write. This is not a disaster recovery exercise. Rehearse restoring a backup and reconciling changes separately in isolated staging before accepting production writes.

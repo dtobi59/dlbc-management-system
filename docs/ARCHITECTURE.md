@@ -15,8 +15,27 @@ Request flow: React → portal router → authenticated identity → portal serv
 
 ## Compatibility
 
-GET /health, GET /state, PUT /modules/{module} remain unchanged. The frontend is byte-for-byte unchanged from V2. A global revision row serializes all module writes; PostgreSQL reads take a shared row lock, and SQLite tests use explicit transactions. Each update replaces the rows of the changed module and appends any new audit event, not the entire database. Ordering is maintained with position columns. No active module data is persisted as a JSON document.
+GET /health, GET /state, PUT /modules/{module} remain unchanged. The client retains the V2 presentation and resets private state on identity changes. A global revision row serializes all module writes; PostgreSQL reads take a shared row lock, and SQLite tests use explicit transactions. Each update replaces the rows of the changed module and appends any new audit event, not the entire database. Ordering is maintained with position columns. No active module data is persisted as a JSON document.
 
 ## Deferred changes
 
-Independent per-record domain APIs and CRUD repositories, ORM entity mappings, pagination, location-level authorization, detailed immutable audit storage, and component-level frontend refactoring remain outstanding. Analytics remain in the browser. Roster names and plans retain their existing visibility; review these rules before production. A global lock and bulk replacement limit scalability. The retained legacy backup table must not be used by V3 or exposed directly to browsers. See DATABASE_DESIGN.md and MIGRATION.md.
+Independent per-record domain APIs and CRUD repositories, ORM entity mappings, general module pagination, location-level authorization, detailed immutable audit storage, and component-level frontend refactoring remain outstanding. Analytics remain in the browser. Roster names and plans retain their existing visibility; review these rules before production. A global lock and bulk replacement limit scalability. The retained legacy backup table must not be used by V3 or exposed directly to browsers. See DATABASE_DESIGN.md and MIGRATION.md.
+
+## Request paths
+
+```mermaid
+flowchart TD
+    React -->|session| Auth[Supabase Auth]
+    React -->|HTTPS| Routes[FastAPI routes]
+    Routes --> Identity[Identity dependency]
+    Identity --> Auth
+    Identity --> Profiles[(Profiles)]
+    Routes --> Service[Portal service and validators]
+    Service --> Repo[Transactional repository]
+    Repo --> Tables[(Relational modules and audit)]
+    Migration[Alembic] --> Tables
+```
+
+Anonymous state skips directory, attendance, offerings, newcomer and audit reads. Writes still require full state and a single revision. Reference names are synchronized per table. The paginated audit endpoint is additive. Full state remains available to preserve the UI. Each process owns a bounded PostgreSQL pool. The service uses SQLAlchemy Core transaction contexts, not ORM sessions. The default application logs emit route templates, status and elapsed time. Do not enable SQL echo or proxy body logging.
+
+Benchmark the slowest operations with representative synthetic sizes before changing the contract. Measure cold and warm authenticated state, same-version competing writes and full-module rewrite time. Preserve transaction integrity when moving to smaller per-record requests. The current public benchmark cannot estimate write capacity.

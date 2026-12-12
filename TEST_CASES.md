@@ -29,4 +29,17 @@
 - Two browser sessions: refresh, edit collision, permission revocation and rejected requests.
 - Restart against hosted Supabase and verify persistence; browser visual comparison and responsive layout.
 
-Source mapping: App.jsx permission functions around 288–350; newcomer handlers 570–609; directory 635–705; plans 731–859; attendance 861–960; rosters after 960. API tests use temporary SQLite files and dependency overrides, not real identity tokens.
+Historical V2 source mapping (line numbers have shifted): App.jsx permission functions around 288–350; newcomer handlers 570–609; directory 635–705; plans 731–859; attendance 861–960; rosters after 960. API tests use temporary SQLite files and dependency overrides, not real identity tokens.
+
+## V3 regression groups
+
+| Source | Assertions |
+|---|---|
+| test_relational.py | Fresh initialization, legacy equality, ordering, foreign keys, rollback and monetary constraints |
+| test_postgres.py | Transactional import, downgrade refusal, roles and grants, preserved copy, post-upgrade write |
+| test_hardening.py | Invalid envelope, concurrent version winner, filtered queries, audit permission and database outage |
+| test_auth_security.py | Simulated provider failures, malformed bearer, role removal, untrusted metadata, ordering, CORS and throttling |
+| frontend/tests/portal.spec.js | Synthetic Chromium sessions, public modal at 390 and 1280 pixels, exit and expiry |
+| backend/locustfile.py | Read-only synthetic public state and readiness mix |
+
+Playwright intercepts API and provider traffic. It does not certify live login, all module workflows, browser compatibility or accessibility. Manual checks above remain required.
