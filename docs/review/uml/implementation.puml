@@ -1,0 +1,64 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam defaultFontColor #163453
+skinparam ArrowColor #256577
+skinparam ArrowFontColor #21394B
+skinparam ArrowFontSize 13
+skinparam roundcorner 8
+skinparam classBackgroundColor #EFF7FA
+skinparam classBorderColor #22647B
+skinparam classHeaderBackgroundColor #CDEAE7
+skinparam componentBackgroundColor #E1F2F1
+skinparam componentBorderColor #166667
+skinparam sequenceLifeLineBorderColor #487983
+skinparam sequenceParticipantBackgroundColor #DAEFEE
+skinparam sequenceParticipantBorderColor #246177
+skinparam activityBackgroundColor #E4F3F4
+skinparam activityBorderColor #166667
+hide circle
+hide empty members
+class "app.main" as factory <<module>> {
+create_app(database_url)
+}
+class "auth.dependencies" as auth <<module>> {
+identity_provider(engine)
+}
+class "portal.router" as router <<module>> {
+build_router(engine, identity, lock)
+}
+class Change <<Pydantic>> {
+version : int
+value : Any
+}
+class "portal.service" as svc <<module>> {
+write(engine, lock, module, payload, actor)
+}
+class "core.permissions" as perms <<module>> {
+editable(actor, state, module)
+offering(actor, state)
+view(actor, state, version)
+}
+class "portal.repository" as repo <<module>> {
+load(conn, lock, role)
+save(conn, previous_version, state, module, events)
+audit_page(conn, limit, offset)
+check_ready(conn)
+}
+class "portal.relational" as mapper <<module>> {
+read_state(conn, role)
+replace(conn, module, value)
+append_audit(conn, events)
+}
+factory ..> auth
+factory ..> router
+router ..> Change
+router ..> svc
+router ..> repo
+router ..> perms
+svc ..> perms
+svc ..> repo
+repo ..> mapper
+@enduml

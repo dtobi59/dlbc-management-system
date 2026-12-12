@@ -1,0 +1,44 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam defaultFontColor #163453
+skinparam ArrowColor #256577
+skinparam ArrowFontColor #21394B
+skinparam ArrowFontSize 13
+skinparam roundcorner 8
+skinparam classBackgroundColor #EFF7FA
+skinparam classBorderColor #22647B
+skinparam classHeaderBackgroundColor #CDEAE7
+skinparam componentBackgroundColor #E1F2F1
+skinparam componentBorderColor #166667
+skinparam sequenceLifeLineBorderColor #487983
+skinparam sequenceParticipantBackgroundColor #DAEFEE
+skinparam sequenceParticipantBorderColor #246177
+skinparam activityBackgroundColor #E4F3F4
+skinparam activityBorderColor #166667
+autonumber
+participant "Client A" as A
+participant "Client B" as B
+participant "Router + service" as S
+participant Repository as R
+database PostgreSQL as P
+note over A,B : Both clients hold revision 12
+A -> S : PUT module, version 12
+S -> R : Begin transaction and load for update
+R -> P : Lock revision row and read state
+P --> R : Version 12
+S -> S : Check permissions and validate
+S -> R : Save changes
+R -> P : Update 12 to 13, replace module, append audit
+R -> P : Reload state under lock
+S -> P : Commit
+S --> A : 200 + filtered state, version 13
+B -> S : PUT module, version 12
+S -> R : Begin and lock revision
+R -> P : Read current revision and state
+P --> R : Version 13
+S -> P : Roll back
+S --> B : 409 Conflict
+@enduml

@@ -1,0 +1,45 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam defaultFontColor #163453
+skinparam ArrowColor #256577
+skinparam ArrowFontColor #21394B
+skinparam ArrowFontSize 13
+skinparam roundcorner 8
+skinparam classBackgroundColor #EFF7FA
+skinparam classBorderColor #22647B
+skinparam classHeaderBackgroundColor #CDEAE7
+skinparam componentBackgroundColor #E1F2F1
+skinparam componentBorderColor #166667
+skinparam sequenceLifeLineBorderColor #487983
+skinparam sequenceParticipantBackgroundColor #DAEFEE
+skinparam sequenceParticipantBorderColor #246177
+skinparam activityBackgroundColor #E4F3F4
+skinparam activityBorderColor #166667
+hide circle
+left to right direction
+entity locations
+entity people
+entity person_units
+entity units
+entity newcomers
+entity attendance
+entity offerings
+entity service_types
+entity weekly_services
+entity rosters
+entity roster_assignments
+locations |o--o{ people
+locations |o--o{ newcomers
+people ||--o{ person_units
+units ||--o{ person_units
+locations ||--o{ attendance
+service_types ||--o{ attendance
+attendance ||--o| offerings
+service_types ||--o{ weekly_services
+locations ||--o{ rosters
+service_types ||--o{ rosters
+rosters ||--o{ roster_assignments
+@enduml

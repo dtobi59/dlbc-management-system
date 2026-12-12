@@ -1,0 +1,50 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam defaultFontColor #163453
+skinparam ArrowColor #256577
+skinparam ArrowFontColor #21394B
+skinparam ArrowFontSize 13
+skinparam roundcorner 8
+skinparam classBackgroundColor #EFF7FA
+skinparam classBorderColor #22647B
+skinparam classHeaderBackgroundColor #CDEAE7
+skinparam componentBackgroundColor #E1F2F1
+skinparam componentBorderColor #166667
+skinparam sequenceLifeLineBorderColor #487983
+skinparam sequenceParticipantBackgroundColor #DAEFEE
+skinparam sequenceParticipantBorderColor #246177
+skinparam activityBackgroundColor #E4F3F4
+skinparam activityBorderColor #166667
+start
+if (Public role?) then (yes)
+:403 Forbidden;
+stop
+endif
+:Lock revision and read state;
+if (Stale version?) then (yes)
+:409 Conflict;
+stop
+endif
+:Index IDs and preserve protected values;
+if (Head Pastor or permitted editor?) then (yes)
+:Allow module changes;
+else (no)
+if (Usher retaining all existing rows in order?) then (yes)
+:Allow additions;
+else (no)
+:403 Forbidden;
+stop
+endif
+endif
+:Validate records and duplicate sessions;
+if (Valid?) then (yes)
+:Persist revision, module and any audit event;
+:Return filtered state;
+else (no)
+:Reject and roll back;
+endif
+stop
+@enduml
