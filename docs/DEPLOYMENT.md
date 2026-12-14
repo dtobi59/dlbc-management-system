@@ -1,4 +1,28 @@
-# Deployment runbook
+# Render and Vercel
+
+Development uses develop, the free Frankfurt Docker service in render.yaml and
+https://dlbc-dtobi59-development.vercel.app. Import the Blueprint from develop
+in Render. Enter DATABASE_URL, SUPABASE_URL and SUPABASE_ANON_KEY from
+backend/.env in the protected Render settings. Never commit the values.
+The database must already be at Alembic head. Render redeploys on backend
+changes. Check /ready and verify the assigned hostname in Render.
+
+From a clean checkout with frontend dependencies installed, set
+RENDER_API_URL to the assigned HTTPS origin if Render added a suffix.
+Publish the frontend manually after the API is ready.
+
+```powershell
+backend\.venv\Scripts\python.exe deploy.py development https://dlbc-dtobi59-development.vercel.app
+```
+
+Production stays offline. The Blueprint creates only development. Before
+releasing main, provision separate Supabase and Render services, configure
+backend/.env.production and allow only https://dlbc-dtobi59-production.vercel.app
+on the production API. Use production in both script arguments.
+
+---
+
+# Local development and earlier Container Apps proposal
 
 ```mermaid
 flowchart LR
