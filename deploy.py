@@ -35,9 +35,11 @@ def deploy(stage, origin):
         dev = dotenv_values("backend/.env")
         if any(settings[k].rstrip("/") == dev[k].rstrip("/") for k in settings):
             raise SystemExit("Production requires separate Supabase settings")
-    api = os.getenv("RENDER_API_URL", f"https://{project}.onrender.com")
+    default_api = ("https://dlbc-management-system.onrender.com" if stage == "development"
+                   else f"https://{project}.onrender.com")
+    api = os.getenv("RENDER_API_URL", default_api)
     import re
-    if not re.fullmatch(r"https://" + project + r"(-[a-z0-9]+)?[.]onrender[.]com", api):
+    if api != default_api and not re.fullmatch(r"https://" + project + r"(-[a-z0-9]+)?[.]onrender[.]com", api):
         raise SystemExit("Check the Render service hostname for this stage")
     with tempfile.TemporaryDirectory() as tmp:
         for attempt in range(12):

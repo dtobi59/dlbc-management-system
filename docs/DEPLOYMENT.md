@@ -1,8 +1,10 @@
 # Render and Vercel
 
-Development uses develop, the free Frankfurt Docker service in render.yaml and
-https://dlbc-dtobi59-development.vercel.app. Import the Blueprint from develop
-in Render. Enter DATABASE_URL, SUPABASE_URL and SUPABASE_ANON_KEY from
+Development pairs https://dlbc-management-system.onrender.com with
+https://dlbc-dtobi59-development.vercel.app. Use the existing Render service
+on develop. The Docker Blueprint is for a separate installation only.
+Set CORS_ORIGINS to the frontend origin above. Enter DATABASE_URL,
+SUPABASE_URL and SUPABASE_ANON_KEY from
 backend/.env in the protected Render settings. Never commit the values.
 The database must already be at Alembic head. Render redeploys on backend
 changes. Check /ready and verify the assigned hostname in Render.
