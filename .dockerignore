@@ -1,0 +1,10 @@
+**
+!backend/
+!backend/requirements.txt
+!backend/app/
+!backend/app/**/*.py
+!backend/migrations/
+!backend/migrations/**/*.py
+!backend/migrations/script.py.mako
+!backend/main.py
+!backend/alembic.ini
