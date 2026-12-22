@@ -1,6 +1,7 @@
 """Relational persistence schema (SQLAlchemy 2.0 Core)."""
 
 from sqlalchemy import (
+    JSON,
     BigInteger,
     Boolean,
     CheckConstraint,
@@ -14,7 +15,9 @@ from sqlalchemy import (
     Numeric,
     Table,
     Text,
+    false,
     func,
+    true,
 )
 
 metadata = MetaData()
@@ -36,7 +39,15 @@ def pos():
     return Column("position", Integer, nullable=False)
 
 
-profiles = table("profiles", pk(), txt("name", True), txt("role", True))
+profiles = table(
+    "profiles",
+    pk(),
+    txt("name", True),
+    txt("role", True),
+    Column("permissions", JSON, nullable=False, server_default="[]"),
+    Column("active", Boolean, nullable=False, server_default=true()),
+    Column("pending", Boolean, nullable=False, server_default=false()),
+)
 revision = table(
     "revision",
     Column("id", Integer, primary_key=True),

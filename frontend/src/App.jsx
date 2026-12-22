@@ -5,7 +5,8 @@ import {
   Edit3, Check, X, Eye, TrendingUp, BookOpen, Bell,
   Download, Home, Layers, History, Sliders
 } from 'lucide-react';
-import { api, supabase } from './api';
+import { api, supabase, recovery, linkError } from './api';
+import { UserManagement, PasswordSetup } from './Accounts';
 
 // ============================================================================
 // INITIAL DATA & CHURCH RECORDS (DLBC POLAND)
@@ -120,8 +121,9 @@ const TREND_SERIES_OPTIONS = [
   { key: 'visitorFemale', label: 'Visitor Female', color: '#c026d3', fill: 'rgba(192, 38, 211, 0.12)' }
 ];
 export default function App() {
+  const recovering = useRef(recovery);
   const [session, setSession] = useState(undefined);
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useState(linkError ? 'This email link is invalid or expired. Request a new link.' : '');
   useEffect(() => {
     const {data: {subscription}} = supabase.auth.onAuthStateChange((event, next) => {
       setSession(next);
@@ -130,6 +132,8 @@ export default function App() {
     return () => subscription.unsubscribe();
   }, []);
   const leave = async (message = '') => {
+    recovering.current = false;
+    if (location.search.includes('setup=password')) history.replaceState(null, '', '/');
     setSession(null);
     setNotice(message);
     try {
@@ -140,10 +144,11 @@ export default function App() {
     }
   };
   if (session === undefined) return <div className="p-8">Loading portal...</div>;
-  return <Portal key={session?.user.id || 'public'} session={session} leave={leave} notice={notice}/>;
+  return <Portal key={session?.user.id || 'public'} session={session} leave={leave} notice={notice} recovering={recovering.current}/>;
 }
 
-function Portal({session, leave, notice}) {
+function Portal({session, leave, notice, recovering}) {
+  const [setup, setSetup] = useState(false);
   const [snapshot, setSnapshot] = useState(null);
   const snapshotRef = useRef(null);
   const tokenRef = useRef(session?.access_token);
@@ -165,8 +170,13 @@ function Portal({session, leave, notice}) {
     const token = tokenRef.current;
     try {
       const result = await api('/state', {}, token);
+      if (mounted.current && token && recovering && !snapshotRef.current) setSetup('reset');
       if (mounted.current && (!snapshotRef.current || result.version >= snapshotRef.current.version)) apply(result);
     } catch (error) {
+      if (mounted.current && token && error.status === 428) {
+        setSetup('invite');
+        return;
+      }
       if (mounted.current && token && token === tokenRef.current && [401,403].includes(error.status)) {
         await leave(error.status === 401 ? 'Session expired. Please sign in again.' : 'Account access unavailable.');
       }
@@ -1001,6 +1011,7 @@ function Portal({session, leave, notice}) {
   };
 
   const navTabs = [
+    { id: 'users', label: 'User Management', icon: UserPlus, visible: isHeadPastor || snapshot?.actor.permissions?.length },
     { id: 'overview', label: 'Overview & Notice Board', icon: Bell, visible: true },
     { id: 'rosters', label: 'Ministering Rosters', icon: Calendar, visible: true },
     { id: 'plans', label: activePlanYear ? `${activePlanYear} Strategic Plan` : 'Strategic Plan', icon: BookOpen, visible: true },
@@ -1016,6 +1027,7 @@ function Portal({session, leave, notice}) {
   const quarterActivities = activeQuarterData.activities || [];
   const executedCount = quarterActivities.filter(a => a.executionStatus === 'executed').length;
   const notExecutedCount = quarterActivities.filter(a => a.executionStatus === 'not_executed').length;
+  if (setup && session) return <PasswordSetup session={session} mode={setup} leave={leave}/>;
   if (!snapshot) return <div className="p-8">{serverError || 'Loading portal…'} <button onClick={() => reload().catch(e => setServerError(e.message))}>Retry</button></div>;
   return (
     <div className="min-h-screen bg-[#f4f6fa] text-[#0f1f3d] font-sans text-base">
@@ -1050,7 +1062,7 @@ function Portal({session, leave, notice}) {
               />
             </div>
 
-            {accessLevel === 'public_member' ? (
+            {!session ? (
               <div className="flex items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-[#163466] text-[#dbe6f7] border border-[#2a4d87]">
                   <Eye className="w-4 h-4 text-[#eab308]" />
@@ -1069,6 +1081,7 @@ function Portal({session, leave, notice}) {
                 <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40">
                   <ShieldCheck className="w-4 h-4 text-emerald-300" />
                   {isHeadPastor && 'Head Pastor (Full Admin)'}
+                  {accessLevel === 'public_member' && 'Member'}
                   {isFullAccessRole && (faPolicy.canEdit ? 'Full Access (Edit Enabled)' : 'Full Access (View + Execute)')}
                   {accessLevel === 'usher_entry' && 'Usher / Data Entry'}
                 </span>
@@ -1188,6 +1201,7 @@ function Portal({session, leave, notice}) {
           </div>
         </div>
      {/* TAB 1: OVERVIEW & NOTICE BOARD */}
+        {activeTab === 'users' && <UserManagement actor={snapshot.actor} token={session?.access_token} reload={reload}/>}
         {activeTab === 'overview' && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2 space-y-4">

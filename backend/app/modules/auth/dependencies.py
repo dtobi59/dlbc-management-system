@@ -42,11 +42,16 @@ def identity_provider(engine):
                 .mappings()
                 .first()
             )
-        if not profile or profile["role"] not in (
-            "head_pastor",
-            "full_access",
-            "usher_entry",
-            "public_member",
+        if (
+            not profile
+            or not profile["active"]
+            or profile["role"]
+            not in (
+                "head_pastor",
+                "full_access",
+                "usher_entry",
+                "public_member",
+            )
         ):
             fail(403, "Account not provisioned")
         return dict(profile)

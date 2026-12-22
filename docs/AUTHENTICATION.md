@@ -1,5 +1,17 @@
 # Authentication
 
+Head Pastors grant per-account permissions in User Management. Directory entries never create accounts or send invitations. The API checks the active profile on every authenticated request. Disabling access blocks portal requests while leaving the Supabase identity intact.
+
+| Endpoint | Required access |
+|---|---|
+| POST /users | user.create invites a public member. Elevated roles also require user.assign_role. |
+| GET /users | user.read lists profiles and enables the existing-account controls. |
+| PATCH /users/{id} | user.update changes names, user.assign_role changes roles and user.deactivate disables or restores access. Only Head Pastors can grant permissions. |
+| POST /users/{id}/reset | user.reset_password emails a link to the address held by Supabase. |
+| PUT /me/password | A verified pending user submits their own password over HTTPS. The API forwards it to Supabase with the user's token. Disable request body logging. |
+
+Delegated managers can administer ordinary members and ushers without management permissions. Only Head Pastors can assign Full Access or manage privileged accounts. Self-administration and changes to Head Pastor accounts are blocked. Provision Head Pastors separately. Pending profiles receive HTTP 428 on portal routes until password setup succeeds.
+
 ```mermaid
 sequenceDiagram
     participant UI as React

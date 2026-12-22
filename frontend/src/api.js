@@ -1,4 +1,8 @@
 import { createClient } from '@supabase/supabase-js';
+// Capture the callback before Supabase consumes its fragment.
+const callback = new URLSearchParams(location.hash.slice(1));
+export const recovery = callback.get('type') === 'recovery' && callback.has('access_token');
+export const linkError = callback.has('error') || new URLSearchParams(location.search).has('error');
 export const supabase = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_ANON_KEY);
 export async function api(path, options = {}, token) {
   if (import.meta.env.VITE_API_URL === 'offline') {

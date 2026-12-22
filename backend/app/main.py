@@ -5,7 +5,7 @@ import threading
 from collections import OrderedDict
 from time import monotonic
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -14,6 +14,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.core.config import cors_origins
 from app.core.config import database_url as configured_url
 from app.core.database import initialize
+from app.modules.auth.accounts import accounts
 from app.modules.auth.dependencies import identity_provider
 from app.modules.portal.router import build_router
 
@@ -24,7 +25,7 @@ def create_app(database_url=None):
     app.add_middleware(
         CORSMiddleware,
         allow_origins=cors_origins(),
-        allow_methods=["GET", "PUT"],
+        allow_methods=["GET", "PUT", "POST", "PATCH"],
         allow_headers=["Authorization", "Content-Type"],
     )
 
@@ -71,6 +72,14 @@ def create_app(database_url=None):
         return response
 
     app.state.engine = engine
-    app.state.identity = identity_provider(engine)
+    verified = identity_provider(engine)
+
+    def identity(actor=Depends(verified)):
+        if actor.get("pending"):
+            raise HTTPException(428, "Set your password before continuing")
+        return actor
+
+    app.state.identity = identity
+    app.include_router(accounts(engine, identity, verified))
     app.include_router(build_router(engine, app.state.identity, threading.Lock()))
     return app

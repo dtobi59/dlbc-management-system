@@ -1,5 +1,15 @@
 # Render and Vercel
 
+## Enable user invitations
+
+1. Back up the development database. From backend with the virtual environment active and DATABASE_URL verified, run `python -m alembic upgrade head` before releasing the API. Revision 0002_accounts preserves existing accounts, defaults them to active and grants no delegated permissions.
+2. In the existing Render service set PORTAL_ORIGIN to `https://dlbc-dtobi59-development.vercel.app` and include it in CORS_ORIGINS. Store the project's Supabase server secret or legacy service role key as SUPABASE_SERVICE_ROLE_KEY on the API only. Never put this in Vite, the repository or a support message.
+3. In Supabase Authentication URL Configuration allow `https://dlbc-dtobi59-development.vercel.app/?setup=password`. Set the Site URL to the development portal. Configure [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) for recipients outside the project team. Disable public signup for invitation-only access.
+4. In the Invite user email template keep the Supabase confirmation URL and use wording such as `<p>Welcome to DLBC Poland.</p><a href="{{ .ConfirmationURL }}">Set your password for first sign-in</a>`. Keep the confirmation link in the recovery template too.
+5. Release the API and frontend together. Test with an authorized mailbox. Verify the link opens password setup, a fresh sign-in works, and the assigned role matches. A successful invite request indicates provider acceptance, not delivery. Check Supabase Auth and SMTP logs for bounces.
+
+Invitations and PostgreSQL writes are separate operations. If a request times out or the profile write fails, check both Supabase Auth and portal accounts before retrying. A missing profile denies portal access. Reconcile a verified orphan using the bootstrap instructions in README and mark it pending until password setup. Use Send password reset for an expired link on an existing active profile.
+
 Development pairs https://dlbc-management-system.onrender.com with
 https://dlbc-dtobi59-development.vercel.app. Use the existing Render service
 on develop. The Docker Blueprint is for a separate installation only.
