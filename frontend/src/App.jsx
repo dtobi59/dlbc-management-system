@@ -890,6 +890,9 @@ function Portal({session, leave, notice, recovering}) {
   const [selectedRosterMonth, setSelectedRosterMonth] = useState('');
   const [selectedRosterWeek, setSelectedRosterWeek] = useState('ALL');
   const [showRosterBuilder, setShowRosterBuilder] = useState(false);
+  const rosterWorkers = useMemo(() => [...new Set(people
+    .filter(person => person.category === 'Worker')
+    .map(person => person.fullName.trim()))].sort((a, b) => a.localeCompare(b)), [people]);
   const [editingRosterId, setEditingRosterId] = useState(null);
   const [rosterDraft, setRosterDraft] = useState({ date: new Date().toISOString().slice(0, 10), location: '', serviceType: '', assignments: [] });
 
@@ -1449,14 +1452,24 @@ function Portal({session, leave, notice, recovering}) {
                         <Plus className="w-3.5 h-3.5" />Add Program Slot
                       </button>
                     </div>
-                    <datalist id="dlbc-workers-list">
-                      {people.filter(p => p.category === 'Worker').map(w => <option key={w.id} value={w.fullName} />)}
-                    </datalist>
+                    <p className="text-sm text-slate-600">
+                      {rosterWorkers.length
+                        ? 'Select ministers and other workers from the Workers directory.'
+                        : 'No workers are listed. Add ministers and other workers under Workers, Access & Audit, then refresh shared records.'}
+                    </p>
                     {rosterDraft.assignments.map((row, idx) => (
                       <div key={idx} className="grid grid-cols-12 gap-2 items-center">
                         <input type="text" placeholder="Time..." value={row.time} onChange={(e) => handleDraftSlotChange(idx, 'time', e.target.value)} className="col-span-3 sm:col-span-2 px-2.5 py-2 text-sm font-mono border border-slate-300 rounded-lg bg-white" />
                         <input type="text" placeholder="Duty / Ministration Slot..." value={row.slot} onChange={(e) => handleDraftSlotChange(idx, 'slot', e.target.value)} className="col-span-9 sm:col-span-5 px-2.5 py-2 text-sm border border-slate-300 rounded-lg bg-white" />
-                        <input type="text" list="dlbc-workers-list" placeholder="Assign Minister / Worker..." value={row.worker} onChange={(e) => handleDraftSlotChange(idx, 'worker', e.target.value)} className="col-span-10 sm:col-span-4 px-2.5 py-2 text-sm font-semibold border border-slate-300 rounded-lg bg-white" />
+                        <select aria-label={`Minister or worker for slot ${idx + 1}`}
+                          value={row.worker === 'Unassigned' ? '' : row.worker}
+                          onChange={e => handleDraftSlotChange(idx, 'worker', e.target.value)}
+                          className="col-span-10 sm:col-span-4 min-w-0 px-2.5 py-2 text-sm font-semibold border border-slate-300 rounded-lg bg-white">
+                          <option value="">Unassigned</option>
+                          {row.worker && row.worker !== 'Unassigned' && !rosterWorkers.includes(row.worker) &&
+                            <option disabled value={row.worker}>{row.worker} (no longer listed)</option>}
+                          {rosterWorkers.map(name => <option key={name} value={name}>{name}</option>)}
+                        </select>
                         <button type="button" onClick={() => handleRemoveDraftSlot(idx)} className="col-span-2 sm:col-span-1 flex justify-center text-slate-400 hover:text-red-600 py-1.5"><Trash2 className="w-4 h-4" /></button>
                       </div>
                     ))}

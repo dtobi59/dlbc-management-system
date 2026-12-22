@@ -10,6 +10,7 @@ from app.modules.directory.service import validate as validate_directory
 from app.modules.newcomers.service import validate as validate_newcomers
 from app.modules.portal import repository
 from app.modules.rosters.service import validate as validate_rosters
+from app.modules.rosters.service import validate_workers
 from app.modules.services.service import validate as validate_services
 from app.modules.strategic_plans.service import strip_status, validate_plans
 from app.shared.constants import DEFAULT, MODULES
@@ -88,8 +89,16 @@ def write(engine, lock, module: str, payload: Change, actor):
                 and not changed
             ):
                 fail(403, "Module write denied")
+            if module == "rosters":
+                workers = {
+                    p["fullName"].strip()
+                    for p in state["people"]
+                    if p["category"] == "Worker"
+                }
             for k, r in after.items():
                 VALIDATORS[module](r)
+                if module == "rosters" and k in added | changed:
+                    validate_workers(r, before.get(k, {}), workers)
                 if module == "attendance":
                     if k in added:
                         r["recordedBy"] = actor["name"]

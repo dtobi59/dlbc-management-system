@@ -40,3 +40,20 @@ test('first login requires matching passwords and returns to sign in', async ({p
   await page.getByText('Save password').click();
   await expect(page.getByText(/Password saved/)).toBeVisible();
 });
+
+test('roster lists workers including ministers and excludes ordinary members', async ({page}) => {
+  const people = [
+    {id:'m',fullName:'Ada Minister',category:'Worker',units:['Ministers']},
+    {id:'w',fullName:'Ben Worker',category:'Worker',units:['Choir']},
+    {id:'p',fullName:'Chris Member',category:'Member',units:[]}
+  ];
+  const snapshot = {...state, actor:{id:'fixture',role:'head_pastor',name:'Admin'}, data:{...state.data,people}};
+  await page.route('**/test-api/state', route => route.fulfill({json:snapshot}));
+  await page.goto('/');
+  await page.getByText('Ministering Rosters',{exact:true}).first().click();
+  await page.getByText('Create New Roster').click();
+  const picker = page.getByLabel('Minister or worker for slot 1');
+  await expect(picker.locator('option')).toHaveText(['Unassigned','Ada Minister','Ben Worker']);
+  await picker.selectOption('Ada Minister');
+  await expect(picker).toHaveValue('Ada Minister');
+});

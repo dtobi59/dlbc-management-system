@@ -108,6 +108,7 @@ def test_foreign_keys_and_rollback(tmp_path):
 
 def test_nested_order_and_cascade(tmp_path):
     app,c = session('sqlite:///'+str(tmp_path/'order.db'))
+    assert put(c,'people',[dict(id=name, fullName=name, category='Worker', units=[]) for name in ('A','B')]).status_code == 200
     roster = {'id':'r1','date':'2026-12-06','location':'Warsaw','serviceType':'Sunday','assignments':[
         {'time':'10:00','slot':'Message','worker':'B'}, {'time':'09:00','slot':'Prayer','worker':'A'}]}
     assert put(c,'rosters',[roster]).json()['data']['rosters'] == [roster]

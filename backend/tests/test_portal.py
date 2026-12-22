@@ -65,6 +65,7 @@ def test_directory_category(client):
     c,_=client; p={'id':'p1','fullName':'Example','category':'Member','units':[],'accessRole':'head_pastor'}; r=write(c,'people',[p]); assert r.status_code==200 and r.json()['data']['people'][0]['accessRole']=='member'
 
 def test_roster_crud(client):
+    assert write(client[0], 'people', [dict(id='w', category='Worker', fullName='Example', units=[])]).status_code == 200
     c,_=client; r={'id':'r1','date':'2026-12-06','location':'Warsaw','serviceType':'Sunday','assignments':[{'time':'09:30','slot':'Prayer','worker':'Example'}]}; assert write(c,'rosters',[r]).status_code==200; r['assignments'][0]['slot']='Opening'; assert write(c,'rosters',[r]).status_code==200; assert write(c,'rosters',[]).status_code==200
 
 def test_service_schedule(client):
@@ -109,3 +110,19 @@ def test_directory_contacts_redacted(client):
     actor['role'] = 'full_access'
     row = c.get('/state').json()['data']['people'][0]
     assert row['phone'] == row['address'] == ''
+
+def test_roster_workers(client):
+    c, _ = client
+    people = [dict(id=kind, fullName=name, category=kind, units=[])
+              for kind, name in [('Worker', 'Minister'), ('Member', 'Member only')]]
+    assert write(c, 'people', people).status_code == 200
+    slot = dict(time='09:00', slot='Message', worker='Minister')
+    roster = dict(id='service', date='2026-12-06', location='Warsaw',
+                  serviceType='Sunday', assignments=[slot])
+    assert write(c, 'rosters', [roster]).status_code == 200
+    for name in ('Member only', 'Unknown'):
+        assert write(c, 'rosters', [dict(roster, assignments=[dict(slot, worker=name)])]).status_code == 422
+    assert write(c, 'people', []).status_code == 200
+    assert write(c, 'rosters', [roster, dict(roster, id='copy')]).status_code == 422
+    assert write(c, 'rosters', [dict(roster, assignments=[slot, slot])]).status_code == 422
+    assert write(c, 'rosters', [dict(roster, assignments=[slot, dict(slot, worker='Unassigned')])]).status_code == 200
