@@ -115,5 +115,5 @@ test('Head Pastor adds a location shared with the roster builder', async ({page}
   await expect(page.getByText('Krakow added.')).toBeVisible();
   await page.getByText('Ministering Rosters',{exact:true}).first().click();
   await page.getByText('Create New Roster').click();
-  await page.getByLabel('Location',{exact:true}).selectOption('Krakow');
+  await page.getByRole('combobox',{name:'Location',exact:true}).selectOption('Krakow');
 });

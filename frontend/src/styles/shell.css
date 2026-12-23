@@ -1,0 +1,215 @@
+:root {
+  --ink: #112f48;
+  --muted: #586c7a;
+  --line: #dce4e8;
+  --gold: #ffda8d;
+  --paper: #f6f7f8;
+  --rail: 255px;
+  --serif: 'Source Serif 4 Variable', Georgia, serif;
+  font-family: 'Manrope Variable', system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  font-size: 16px;
+  line-height: 1.55;
+}
+button,
+summary,
+select {
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+button,
+summary,
+input,
+select,
+textarea {
+  transition:
+    background 0.16s,
+    border-color 0.16s,
+    box-shadow 0.16s;
+}
+:focus-visible {
+  outline: 3px solid #2996b9;
+  outline-offset: 3px;
+}
+.skip {
+  position: fixed;
+  top: -100px;
+  left: 8px;
+  z-index: 90;
+  background: white;
+  padding: 10px;
+}
+.skip:focus {
+  top: 8px;
+}
+.workspace {
+  min-height: 100dvh;
+}
+.rail {
+  display: flex;
+  flex-direction: column;
+  background: #10293e;
+  color: white;
+  overflow-y: auto;
+  padding: 30px 16px 21px;
+  width: var(--rail);
+}
+aside.rail {
+  position: fixed;
+  inset: 0 auto 0 0;
+}
+.brand,
+.profile,
+.rail button,
+.topbar,
+.primary,
+.hero-actions,
+.hero-actions button,
+.eyebrow,
+.metrics button,
+.upcoming h3,
+.toast,
+.banner,
+.banner button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand {
+  font-family: var(--serif);
+  font-size: 22px;
+  letter-spacing: -0.6px;
+  line-height: 1.3;
+  padding: 0 10px 24px;
+  border-bottom: 1px solid #ffffff20;
+}
+.emblem {
+  border: 1px solid #f3cb84;
+  color: var(--gold);
+  border-radius: 24px 24px 8px 8px;
+  width: 40px;
+  height: 47px;
+  display: grid;
+  place-items: center;
+}
+.brand small,
+.nav-label,
+.eyebrow {
+  display: block;
+  text-transform: uppercase;
+  letter-spacing: 1.7px;
+  font:
+    750 10px 'Manrope Variable',
+    sans-serif;
+  color: #95abbc;
+  margin-top: 3px;
+}
+.nav-label {
+  margin: 34px 14px 12px;
+}
+.rail button {
+  width: 100%;
+  padding: 13px 12px;
+  gap: 12px;
+  text-align: left;
+  border-radius: 10px;
+  color: #d1dce4;
+  font-size: 13px;
+  font-weight: 650;
+  margin-bottom: 5px;
+}
+.rail svg {
+  flex-shrink: 0;
+}
+.rail button:hover {
+  background: #ffffff10;
+  color: white;
+}
+.rail button[aria-current] {
+  background: #24455d;
+  color: var(--gold);
+  box-shadow: inset 3px 0 var(--gold);
+}
+.rail nav {
+  padding-bottom: 32px;
+}
+.profile {
+  margin-top: auto;
+  border-top: 1px solid #ffffff20;
+  padding: 21px 10px 0;
+  font-size: 14px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.profile small {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: #afc2d0;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  background: #28475d;
+  border-radius: 50%;
+  color: var(--gold);
+}
+.page {
+  margin-left: var(--rail);
+}
+.topbar {
+  padding: 0 clamp(20px, 3vw, 54px);
+  height: 80px;
+  background: white;
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+.topbar h1 {
+  margin-right: auto;
+  line-height: 1.24;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.65px;
+  outline: none;
+}
+.topbar .refresh,
+.menu-toggle {
+  padding: 10px;
+  border-radius: 9px;
+  color: var(--muted);
+}
+.refresh:hover,
+.menu-toggle:hover {
+  background: #ecf0f3;
+}
+.menu-toggle {
+  display: none;
+}
+.primary,
+.hero-actions button {
+  background: var(--ink);
+  color: white;
+  justify-content: center;
+  padding: 11px 18px;
+  font-size: 13px;
+  font-weight: 750;
+  border-radius: 9px;
+  white-space: nowrap;
+}
+.primary:hover {
+  background: #245174;
+}
+.page main {
+  padding: clamp(20px, 2.5vw, 44px) clamp(20px, 3vw, 54px) 64px;
+  max-width: 1640px;
+  margin: auto;
+}

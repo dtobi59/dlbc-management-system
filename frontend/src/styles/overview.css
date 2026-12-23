@@ -1,0 +1,90 @@
+.welcome {
+  display: flex;
+  align-items: center;
+  padding: clamp(28px, 3.35vw, 62px);
+  min-height: clamp(268px, 22vw, 380px);
+  background: #102c47 right center/cover no-repeat;
+  color: #fff;
+  border-radius: 21px;
+  overflow: hidden;
+  isolation: isolate;
+  position: relative;
+}
+.welcome-copy {
+  max-width: 65%;
+}
+.eyebrow {
+  display: flex;
+  font-size: 11px;
+  letter-spacing: 1.55px;
+  color: var(--gold);
+  margin: 0 0 15px;
+}
+.welcome h2,
+.login h2 {
+  font: 520 clamp(33px, 3.45vw, 62px)/1.1 var(--serif);
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+}
+.welcome p {
+  margin: 10px 0 26px;
+  color: #e3edf3;
+  font-size: 15px;
+  max-width: 42ch;
+}
+.hero-actions {
+  flex-wrap: wrap;
+}
+.hero-actions button {
+  background: var(--gold);
+  color: #142f46;
+  border: 1px solid transparent;
+}
+.hero-actions button:hover {
+  background: #ffe5af;
+}
+.hero-actions button + button {
+  color: white;
+  background: #10293e55;
+  border-color: #ffffff60;
+}
+.hero-actions button + button:hover {
+  background: #ffffff25;
+}
+.overview-grid,
+.metrics {
+  display: grid;
+  grid-template-columns: minmax(0, 1.58fr) minmax(295px, 1fr);
+  gap: 22px;
+  margin-top: 24px;
+}
+.side-stack {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+}
+.metrics {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+.metrics button {
+  font-weight: 650;
+  font-size: 13px;
+  color: var(--muted);
+  background: white;
+  padding: 15px 20px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+}
+.metrics button:hover {
+  border-color: #9bb2bf;
+}
+.metrics strong {
+  font-size: 22px;
+  color: var(--ink);
+  margin-left: auto;
+}
+.metrics svg {
+  width: 19px;
+  color: #237877;
+}

@@ -1,0 +1,89 @@
+.banner {
+  margin-bottom: 18px;
+  padding: 14px 18px;
+  justify-content: space-between;
+  border-radius: 10px;
+  background: #fff2d6;
+  color: #81591f;
+}
+.error,
+.login [role='alert'] {
+  color: #a12727;
+  background: #fff1f1;
+}
+.toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  padding: 12px 20px;
+  background: #123f47;
+  color: white;
+  border-radius: 12px;
+  box-shadow: 0 5px 24px #10293e24;
+  font-size: 14px;
+  max-width: 94vw;
+  width: max-content;
+}
+dialog::backdrop {
+  background: #0b2138a8;
+  backdrop-filter: blur(4px);
+}
+.login {
+  margin: auto;
+  padding: 32px;
+  border-radius: 20px;
+  width: min(410px, 92vw);
+  color: var(--ink);
+}
+.login h2 {
+  font-size: 28px;
+  margin: 18px 0 8px;
+}
+.login p {
+  font-size: 14px;
+  color: var(--muted);
+}
+.login label {
+  display: block;
+  margin: 20px 0;
+  font-weight: 700;
+  font-size: 14px;
+}
+.login input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px 40px 10px 12px;
+  font-weight: 500;
+}
+.login [role='alert'] {
+  padding: 10px 12px;
+  margin: 12px 0;
+}
+.loading {
+  min-height: 100dvh;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  justify-items: center;
+  gap: 12px;
+}
+.loading strong {
+  font: 600 28px var(--serif);
+}
+.drawer {
+  max-height: 100dvh;
+  height: 100dvh;
+  background: var(--ink);
+  margin: 0;
+}
+.drawer .rail {
+  height: 100%;
+  width: min(310px, 88vw);
+}
+.drawer .brand button {
+  width: auto;
+  padding: 7px;
+}

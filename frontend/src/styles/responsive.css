@@ -1,0 +1,228 @@
+@media (max-width: 1100px) {
+  aside.rail {
+    display: none;
+  }
+  .page {
+    margin-left: 0;
+  }
+  .menu-toggle {
+    display: flex;
+  }
+  .topbar {
+    height: 68px;
+  }
+  .welcome {
+    background-position: 78% center;
+  }
+}
+@media (max-width: 780px) {
+  .overview-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .metrics {
+    gap: 7px;
+    margin-top: 15px;
+  }
+  .metrics button {
+    display: grid;
+    padding: 10px;
+    font-size: 11px;
+    gap: 2px;
+  }
+  .metrics svg {
+    display: none;
+  }
+  .metrics strong {
+    margin: 0;
+  }
+  .welcome-copy {
+    max-width: 90%;
+  }
+  .welcome:before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(90deg, #112d48 0%, #112d4880 60%, transparent);
+  }
+  .topbar {
+    padding: 0 14px;
+    gap: 5px;
+  }
+  .topbar .primary {
+    padding: 10px 12px;
+    font-size: 12px;
+    gap: 6px;
+  }
+  .topbar h1 {
+    font-size: 16px;
+  }
+  .menu-toggle {
+    padding-left: 0;
+  }
+  .page main {
+    padding: 16px 14px 48px;
+  }
+  .feature :where(form, div).flex:not(.flex-col):not(.items-center) {
+    flex-wrap: wrap;
+  }
+  .feature :is(input, select, textarea) {
+    font-size: 16px;
+  }
+  .feature .grid > * {
+    min-width: 0;
+  }
+}
+@media (max-width: 560px) {
+  .welcome {
+    padding: 25px 20px 116px;
+    background-size: auto 205px;
+    background-position: right bottom;
+    align-items: start;
+    border-radius: 15px;
+  }
+  .welcome:before {
+    background:
+      linear-gradient(
+        #102c47 0%,
+        #102c47 calc(100% - 203px),
+        #102c4799 calc(100% - 144px),
+        transparent calc(100% - 75px)
+      ),
+      linear-gradient(90deg, #102c47c9, transparent);
+  }
+  .welcome-copy {
+    max-width: 100%;
+  }
+  .eyebrow {
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+  .welcome p {
+    font-size: 13px;
+    margin: 10px 0 18px;
+  }
+  .hero-actions {
+    gap: 7px;
+  }
+  .hero-actions button {
+    font-size: 12px;
+    padding: 10px;
+    gap: 5px;
+  }
+  .hero-actions button + button {
+    background: #193952;
+  }
+  .topbar h1 {
+    font-size: 15px;
+    letter-spacing: -0.3px;
+  }
+  .topbar .primary svg {
+    display: none;
+  }
+  .feature .flex.items-center.justify-between {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .feature .flex.items-center.gap-2 {
+    flex-wrap: wrap;
+  }
+  .feature .flex.items-center.gap-2 > button {
+    max-width: 100%;
+  }
+  .feature h3 {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+.landscape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+  z-index: -2;
+}
+@media (max-width: 560px) {
+  .landscape {
+    top: auto;
+    height: 205px;
+  }
+}
+@media (min-width: 561px) and (max-width: 970px) {
+  .welcome:before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(90deg, #112d48 0%, #112d4880 54%, transparent);
+  }
+}
+
+.settings-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.settings-row > details {
+  flex: 1 1 200px;
+  box-shadow: none;
+  padding: 14px 18px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: white;
+}
+.settings-row > details[open] {
+  flex-basis: 100%;
+}
+.settings-row summary {
+  font-size: 14px;
+}
+.settings-row summary::marker,
+.feature summary::marker {
+  color: #387776;
+}
+#directory-list {
+  scroll-margin: 100px;
+}
+.feature a:hover {
+  text-decoration-thickness: 2px;
+}
+.feature input[type='checkbox'] {
+  accent-color: #196761;
+}
+.feature :where(input[type='checkbox'], input[type='radio']) {
+  width: 16px;
+  height: 16px;
+}
+@media (max-width: 560px) {
+  .settings-row {
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+  .settings-row > details {
+    padding: 10px 12px;
+  }
+  .welcome {
+    padding-bottom: 144px;
+  }
+  .welcome::before {
+    background: linear-gradient(
+      #102c47 0%,
+      #102c47 calc(100% - 205px),
+      #102c4766 calc(100% - 143px),
+      transparent calc(100% - 84px)
+    );
+  }
+}
