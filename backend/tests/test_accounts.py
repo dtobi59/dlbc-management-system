@@ -5,7 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 from app import create_app
-from app.core.models import profiles
+from app.core.models import profiles, people
 
 
 @pytest.fixture
@@ -130,3 +130,98 @@ def test_provider_failure(accounts, monkeypatch):
     assert client.post("/users", json=payload).status_code == 503
     with client.app.state.engine.connect() as conn:
         assert not conn.execute(select(profiles).where(profiles.c.id == target)).first()
+
+        assert not conn.execute(select(people)).first()
+
+
+def test_create_worker(accounts):
+    client, admin, creator, target, calls = accounts
+    client.headers["Authorization"] = "Bearer " + admin
+    body = {
+        **payload,
+        "role": "full_access",
+        "details": {"location": "Warsaw", "units": ["Choir"]},
+    }
+    assert client.post("/users", json={**body, "email": ""}).status_code == 422
+    assert (
+        client.post("/users", json={**body, "role": "head_pastor"}).status_code == 403
+    )
+    result = client.post("/users", json=body)
+    assert result.status_code == 201
+    assert client.post("/users", json=body).status_code == 409
+    assert len(calls) == 1
+    snapshot = client.get("/state").json()
+    (worker,) = snapshot["data"]["people"]
+    assert worker["id"] == result.json()["workerId"]
+    assert worker["category"] == "Worker" and worker["email"] == payload["email"]
+    assert worker["profileId"] == target and worker["units"] == ["Choir"]
+    account = next(u for u in client.get("/users").json() if u["id"] == target)
+    assert account["pending"] and account["role"] == "full_access"
+    for value in (
+        [],
+        [dict(worker, email="other@example.org")],
+        [dict(worker, profileId=creator)],
+    ):
+        assert (
+            client.put(
+                "/modules/people", json={"version": snapshot["version"], "value": value}
+            ).status_code
+            == 422
+        )
+    assert client.patch("/users/" + target, json={"name": "Updated"}).status_code == 200
+    assert client.get("/state").json()["data"]["people"][0]["fullName"] == "Updated"
+    assert not client.get(
+        "/state", headers={"Authorization": "Bearer " + creator}
+    ).json()["data"]["people"]
+
+
+def test_promote_member(accounts):
+    client, admin, creator, target, calls = accounts
+    client.headers["Authorization"] = "Bearer " + admin
+    person = dict(
+        id="existing", fullName=payload["name"], category="Member", units=["Choir"]
+    )
+
+    def save(p):
+        return client.put(
+            "/modules/people",
+            json={"version": client.get("/state").json()["version"], "value": [p]},
+        )
+
+    assert save(dict(person, category="Worker")).status_code == 422
+    assert save(person).status_code == 200
+    assert save(dict(person, category="Worker")).status_code == 422
+    assert (
+        client.post("/users", json={**payload, "personId": "existing"}).status_code
+        == 201
+    )
+    (worker,) = client.get("/state").json()["data"]["people"]
+    assert (
+        worker["category"] == "Worker"
+        and worker["id"] == "existing"
+        and worker["profileId"] == target
+    )
+
+
+def test_link_legacy(accounts):
+    from test_portal import seed_directory
+
+    client, admin, creator, target, calls = accounts
+    client.headers["Authorization"] = "Bearer " + admin
+    seed_directory(
+        client, [dict(id="w", fullName=payload["name"], category="Worker", units=[])]
+    )
+    with client.app.state.engine.begin() as conn:
+        conn.execute(
+            profiles.insert().values(
+                id=target, name=payload["name"], role="usher_entry"
+            )
+        )
+    args = {**payload, "personId": "w", "existingLogin": target}
+    assert (
+        client.post("/users", json={**args, "email": "other@example.org"}).status_code
+        == 422
+    )
+    assert client.post("/users", json=args).status_code == 201
+    assert all("/admin/users/" in path for path, _ in calls)
+    assert client.get("/state").json()["data"]["people"][0]["profileId"] == target

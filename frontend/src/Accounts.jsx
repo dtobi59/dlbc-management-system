@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { api, supabase } from './api';
 
 const grants = {
@@ -46,7 +46,7 @@ export function PasswordSetup({session, mode, leave}) {
   </main>;
 }
 
-function RoleSelect({admin, value}) {
+export function RoleSelect({admin, value}) {
   return <label>Role<select className={field} name="role" defaultValue={value}>
     <option value="public_member">Public member</option>
     <option value="usher_entry">Usher / Data Entry</option>
@@ -54,7 +54,7 @@ function RoleSelect({admin, value}) {
   </select></label>;
 }
 
-export function UserManagement({actor, token, reload}) {
+export function UserManagement({actor, token, reload, showInvite, people, version}) {
   const admin = actor.role === 'head_pastor';
   const can = action => admin || actor.permissions?.includes('user.' + action);
   const [users, setUsers] = useState([]);
@@ -66,7 +66,7 @@ export function UserManagement({actor, token, reload}) {
     if (read) api('/users', {}, token).then(rows => { if (current) setUsers(rows); })
       .catch(error => { if (current) setMessage(error.message); });
     return () => { current = false; };
-  }, [read, token]);
+  }, [read, token, version]);
   async function send(path, method, data, success, form) {
     setBusy(true);
     setMessage('');
@@ -94,13 +94,16 @@ export function UserManagement({actor, token, reload}) {
     if (admin) changes.permissions = data.getAll('permissions');
     if (Object.keys(changes).length) send('/users/' + user.id, 'PATCH', changes, 'Account updated.');
   }
+  const [search, setSearch] = useState('');
+  const emailById = new Map(people.filter(p => p.profileId).map(p => [p.profileId,p.email]));
+  const filtered = users.filter(u => [u.name, emailById.get(u.id)].some(v => v?.toLowerCase().includes(search.trim().toLowerCase())));
   return <section className="space-y-4">
-    <h2 className="text-2xl font-bold">User Management</h2>
+    <h2 className="text-2xl font-bold">Worker logins</h2>
     {message && <p className="bg-blue-50 p-3 rounded-lg" role="status">{message}</p>}
     <fieldset disabled={busy} className="space-y-4 min-w-0">
-      {can('create') && <form className={card} onSubmit={invite}>
-        <h3 className="font-bold">Invite a new user</h3>
-        <p>We’ll email a link to set a password before first sign-in. Directory entries are managed separately.</p>
+      {showInvite && can('create') && <form className={card} onSubmit={invite}>
+        <h3 className="font-bold">Add a worker</h3>
+        <p>We’ll email a link to set a password before first sign-in. This creates a worker in the directory.</p>
         <div className="grid md:grid-cols-3 gap-3">
           <label>Full name<input className={field} name="name" required maxLength={100}/></label>
           <label>Email address<input className={field} name="email" type="email" required maxLength={254}/></label>
@@ -109,13 +112,14 @@ export function UserManagement({actor, token, reload}) {
         <button className={button}>Send invitation</button>
       </form>}
       {read && <h3 className="font-bold">Portal accounts ({users.length})</h3>}
-      {read && users.map(user => {
+      {read && <input type="search" className={field} placeholder="Find login by name or email" value={search} onChange={e => setSearch(e.target.value)}/>}
+      {read && filtered.map(user => {
         const protectedUser = user.id === actor.id || user.role === 'head_pastor' ||
           (!admin && (user.role === 'full_access' || user.permissions.length));
         const path = '/users/' + user.id;
         return <article className={card} key={JSON.stringify(user)}>
           <div><strong>{user.name}</strong> · {roles[user.role]} · {!user.active ? 'Disabled' : user.pending ? 'Awaiting password' : 'Active'}
-            <small className="block break-all text-slate-500">{user.id}</small></div>
+            <small className="block break-all text-slate-500">{emailById.get(user.id) || user.id}</small></div>
           {!protectedUser && <details>
             <summary className="cursor-pointer font-semibold">Manage account</summary>
             <form className="space-y-3 my-4" onSubmit={event => edit(event,user)}>

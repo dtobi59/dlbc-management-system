@@ -62,6 +62,8 @@ people = table(
     "people",
     pk(),
     pos(),
+    Column("email", Text, unique=True),
+    Column("profileId", Text, ForeignKey("dlbc_profiles.id"), unique=True),
     txt("category", True),
     txt("fullName", True),
     *[

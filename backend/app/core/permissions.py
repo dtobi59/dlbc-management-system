@@ -26,7 +26,15 @@ def view(actor, state, version):
         result["newcomers"] = []
     if role == "full_access" and state["faPolicy"]["restrictedModules"]["directory"]:
         result["people"] = [
-            {**p, "phone": "", "address": "", "emergencyName": "", "emergencyPhone": ""}
+            {
+                **p,
+                "email": "",
+                "profileId": "",
+                "phone": "",
+                "address": "",
+                "emergencyName": "",
+                "emergencyPhone": "",
+            }
             for p in result["people"]
         ]
     if not offering(actor, state):

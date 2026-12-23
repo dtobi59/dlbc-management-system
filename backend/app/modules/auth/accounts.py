@@ -1,8 +1,9 @@
 """Manage portal profiles. Only Supabase holds credentials and sends mail."""
 
 import os
+from datetime import date
 from typing import Literal
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import httpx
 from fastapi import APIRouter, Depends, Header
@@ -12,8 +13,10 @@ from sqlalchemy.exc import IntegrityError
 
 from app.core.config import cors_origins
 from app.core.exceptions import fail
-from app.core.models import profiles, revision
+from app.core.models import people, profiles, revision
+from app.core.permissions import editable
 from app.modules.audit.service import record
+from app.modules.portal import repository
 from app.modules.portal.relational import append_audit
 
 Role = Literal["public_member", "usher_entry", "full_access", "head_pastor"]
@@ -31,7 +34,21 @@ class Input(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
 
+class WorkerDetails(Input):
+    title: str = "Bro"
+    phone: str = ""
+    address: str = ""
+    location: str = ""
+    emergencyName: str = ""
+    emergencyPhone: str = ""
+    units: list[str] = Field(default_factory=lambda: ["General Service"])
+
+
 class Invite(Input):
+    details: WorkerDetails = Field(default_factory=WorkerDetails)
+    personId: str | None = None
+    existingLogin: UUID | None = None
+    version: int | None = None
     name: str = Field(min_length=1, max_length=100)
     email: str = Field(max_length=254, pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
     role: Role = "public_member"
@@ -146,24 +163,89 @@ def accounts(engine, identity, verified):
         require(actor, "user.create")
         if payload.role != "public_member":
             check_role(actor, payload.role)
-        result = provider("POST", "invite", {"email": payload.email}, redirect=True)
-        try:
-            uid = str(UUID(result["id"]))
-            if result["email"].casefold() != payload.email.casefold():
-                fail(502, "Unexpected invitation recipient")
-        except (ValueError, KeyError, TypeError, AttributeError):
-            fail(502, "Invalid Supabase invitation response")
+        email = payload.email.lower()
         try:
             with engine.begin() as conn:
-                conn.execute(
-                    profiles.insert().values(
-                        id=uid, name=payload.name, role=payload.role, pending=True
+                row = repository.load(conn, lock=True)
+                if payload.version is not None and payload.version != row["version"]:
+                    fail(409, "Records changed. Refresh and retry.")
+                directory = row["data"]["people"]
+                if any(p.get("email") == email for p in directory):
+                    fail(409, "That email is already linked to a worker.")
+                if payload.personId is not None:
+                    if not editable(actor, row["data"], "directory"):
+                        fail(403, "Directory edit access required")
+                    person = next(
+                        (p for p in directory if p["id"] == payload.personId), None
                     )
+                    if (
+                        not person
+                        or person.get("profileId")
+                        or person["fullName"] != payload.name
+                    ):
+                        fail(409, "Select a current directory entry without a login.")
+                else:
+                    person = dict(
+                        id="p-" + str(uuid4()),
+                        fullName=payload.name,
+                        joinDate=date.today().isoformat(),
+                        status="Active",
+                        **payload.details.model_dump(),
+                    )
+                    directory.insert(0, person)
+                person.update(category="Worker", email=email, accessRole="member")
+                # Validate and stage the directory write before requesting any email.
+                if not repository.save(conn, row["version"], row["data"], "people", []):
+                    fail(409, "Records changed. Refresh and retry.")
+                if payload.existingLogin:
+                    if (
+                        actor["role"] != "head_pastor"
+                        or not payload.personId
+                        or payload.role != "public_member"
+                    ):
+                        fail(
+                            403,
+                            "Only the Head Pastor can link an existing login without changing its role.",
+                        )
+                    uid = str(payload.existingLogin)
+                    if not conn.scalar(
+                        select(profiles.c.id).where(profiles.c.id == uid)
+                    ) or conn.scalar(
+                        select(people.c.id).where(people.c.profileId == uid)
+                    ):
+                        fail(409, "Choose an unlinked portal login.")
+                    user = provider("GET", "admin/users/" + uid)
+                    if (
+                        user.get("id") != uid
+                        or (user.get("email") or "").lower() != email
+                    ):
+                        fail(422, "Email does not match the selected login.")
+                    action = "Linked existing worker login"
+                else:
+                    result = provider("POST", "invite", {"email": email}, redirect=True)
+                    try:
+                        uid = str(UUID(result["id"]))
+                        if result["email"].casefold() != email.casefold():
+                            fail(502, "Unexpected invitation recipient")
+                    except (ValueError, KeyError, TypeError, AttributeError):
+                        fail(502, "Invalid Supabase invitation response")
+                    conn.execute(
+                        profiles.insert().values(
+                            id=uid, name=payload.name, role=payload.role, pending=True
+                        )
+                    )
+                    action = "Invited worker as " + payload.role
+                conn.execute(
+                    people.update()
+                    .where(people.c.id == person["id"])
+                    .values(profileId=uid)
                 )
-                audit(conn, actor, uid, "Invited as " + payload.role)
+                audit(conn, actor, uid, action)
         except IntegrityError:
-            fail(409, "Profile already exists. Existing access was preserved.")
-        return {"id": uid}
+            fail(
+                409, "Worker or account already exists. Existing access was preserved."
+            )
+        return {"id": uid, "workerId": person["id"]}
 
     @router.patch("/users/{uid}")
     def edit(uid: UUID, payload: Edit, actor=Depends(identity)):
@@ -178,6 +260,7 @@ def accounts(engine, identity, verified):
         if payload.permissions is not None and actor["role"] != "head_pastor":
             fail(403, "Only the Head Pastor can delegate permissions")
         with engine.begin() as conn:
+            conn.execute(select(revision.c.id).with_for_update()).one()
             match = profiles.c.id == str(uid)
             row = (
                 conn.execute(select(profiles).where(match).with_for_update())
@@ -188,6 +271,15 @@ def accounts(engine, identity, verified):
                 fail(404, "Account unavailable")
             manageable(actor, row)
             conn.execute(profiles.update().where(match).values(**changes))
+            if (
+                payload.name
+                and conn.execute(
+                    people.update()
+                    .where(people.c.profileId == str(uid))
+                    .values(fullName=payload.name)
+                ).rowcount
+            ):
+                conn.execute(revision.update().values(version=revision.c.version + 1))
             audit(
                 conn,
                 actor,

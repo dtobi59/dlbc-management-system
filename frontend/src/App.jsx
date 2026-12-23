@@ -6,7 +6,8 @@ import {
   Download, Home, Layers, History, Sliders
 } from 'lucide-react';
 import { api, supabase, recovery, linkError } from './api';
-import { UserManagement, PasswordSetup } from './Accounts';
+import { UserManagement, PasswordSetup, RoleSelect } from './Accounts';
+import WorkerPicker from './WorkerPicker';
 
 // ============================================================================
 // INITIAL DATA & CHURCH RECORDS (DLBC POLAND)
@@ -534,6 +535,13 @@ function Portal({session, leave, notice, recovering}) {
       });
     }
   };
+  const hasGrant = key => isHeadPastor || snapshot?.actor.permissions?.includes('user.' + key);
+  const canInvite = hasGrant('create');
+  const [loginTarget, setLoginTarget] = useState(null);
+  const [loginOptions, setLoginOptions] = useState([]);
+  const [existingLogin, setExistingLogin] = useState('');
+  const [workerNotice, setWorkerNotice] = useState('');
+  const workerForm = useRef(null);
   const [directorySubTab, setDirectorySubTab] = useState('Worker');
   const [dirSearch, setDirSearch] = useState('');
   const [dirLocationFilter, setDirLocationFilter] = useState('');
@@ -551,25 +559,70 @@ function Portal({session, leave, notice, recovering}) {
       if (locQ && !(p.location || '').toLowerCase().includes(locQ)) return false;
       if (dirSearch.trim()) {
         const q = dirSearch.toLowerCase();
-        return p.fullName.toLowerCase().includes(q) || p.phone.toLowerCase().includes(q) ||
+        return p.fullName.toLowerCase().includes(q) || (p.phone || '').toLowerCase().includes(q) || p.email?.toLowerCase().includes(q) ||
           (p.address && p.address.toLowerCase().includes(q)) || (p.emergencyName && p.emergencyName.toLowerCase().includes(q));
       }
       return true;
     });
   }, [people, directorySubTab, dirLocationFilter, dirSearch]);
 
-  const handleAddPerson = (e) => {
+  async function startLogin(person) {
+    setWorkerNotice('');
+    setLoginOptions([]);
+    setExistingLogin('');
+    setLoginTarget(person);
+    if (isHeadPastor) {
+      try {
+        const users = await api('/users', {}, tokenRef.current);
+        setLoginOptions(users.filter(u => !people.some(p => p.profileId === u.id)));
+      } catch (error) { setWorkerNotice(error.message); }
+    }
+  }
+
+  useEffect(() => {
+    if (loginTarget) workerForm.current?.scrollIntoView({block:'center'});
+  }, [loginTarget]);
+
+  const addingWorker = !!loginTarget || (canInvite && newPersonForm.category === 'Worker');
+  const handleAddPerson = async (e) => {
     e.preventDefault();
-    if (!canEditModule('directory') || !newPersonForm.fullName.trim()) return;
+    if (!canEditModule('directory') || busyRef.current || (!loginTarget && !newPersonForm.fullName.trim())) return;
+    if (addingWorker) {
+      const form = e.currentTarget;
+      const fields = new FormData(form);
+      const {category, fullName, unitsText, accessRole, ...details} = newPersonForm;
+      const units = unitsText.split(',').map(unit => unit.trim()).filter(Boolean);
+      const payload = {
+        name: loginTarget?.fullName || fullName.trim(), email: fields.get('email'),
+        role: fields.get('role') || 'public_member', version: snapshot.version,
+        ...(loginTarget ? {personId: loginTarget.id, existingLogin: existingLogin || null}
+          : {details: {...details, units: units.length ? units : ['General Service']}})
+      };
+      busyRef.current = true;
+      setBusy(true);
+      setWorkerNotice('');
+      try {
+        await api('/users', {method:'POST', body:JSON.stringify(payload)}, tokenRef.current);
+        form.reset();
+        setWorkerNotice(existingLogin ? 'Existing login linked. Access and password are unchanged.' : 'Worker saved. Invitation requested for ' + payload.email + '.');
+        setDirectorySubTab('Worker');
+        setLoginTarget(null);
+        setExistingLogin('');
+        if (!loginTarget) setNewPersonForm({category:'Worker', title:'Bro', fullName:'', phone:'', address:'', emergencyName:'', emergencyPhone:'', location:'', unitsText:''});
+        try { await reload(); } catch { setWorkerNotice('Worker saved. Refresh shared records to see the updated directory.'); }
+      } catch (error) { setWorkerNotice(error.message); }
+      finally { busyRef.current = false; setBusy(false); }
+      return;
+    }
     const units = newPersonForm.unitsText
       ? newPersonForm.unitsText.split(',').map(u => u.trim()).filter(Boolean)
       : [newPersonForm.category === 'Worker' ? 'General Service' : 'General Congregation'];
     const created = {
-      id: 'p-' + Date.now(), category: newPersonForm.category, title: newPersonForm.title,
+      id: 'p-' + Date.now(), category: 'Member', title: newPersonForm.title,
       fullName: newPersonForm.fullName.trim(), phone: newPersonForm.phone.trim(),
       address: newPersonForm.address.trim(), emergencyName: newPersonForm.emergencyName.trim(),
       emergencyPhone: newPersonForm.emergencyPhone.trim(), location: newPersonForm.location.trim(),
-      accessRole: newPersonForm.category === 'Worker' ? newPersonForm.accessRole : 'member',
+      accessRole: 'member',
       units, joinDate: new Date().toISOString().slice(0, 10), status: 'Active'
     };
     setPeople([created, ...people]);
@@ -1014,14 +1067,13 @@ function Portal({session, leave, notice, recovering}) {
   };
 
   const navTabs = [
-    { id: 'users', label: 'User Management', icon: UserPlus, visible: isHeadPastor || snapshot?.actor.permissions?.length },
     { id: 'overview', label: 'Overview & Notice Board', icon: Bell, visible: true },
     { id: 'rosters', label: 'Ministering Rosters', icon: Calendar, visible: true },
     { id: 'plans', label: activePlanYear ? `${activePlanYear} Strategic Plan` : 'Strategic Plan', icon: BookOpen, visible: true },
     { id: 'attendance', label: 'Attendance & Services', icon: ClipboardList, visible: canEnterAttendance },
     { id: 'newcomers', label: 'Newcomers & Follow-Up', icon: UserPlus, visible: canEnterNewcomers },
     { id: 'analytics', label: 'Growth & Service Analytics', icon: BarChart3, visible: hasOversightView },
-    { id: 'directory', label: 'Workers, Access & Audit', icon: Users, visible: hasOversightView }
+    { id: 'directory', label: 'Workers, Access & Audit', icon: Users, visible: hasOversightView || canInvite || hasGrant('read') }
   ].filter(t => t.visible);
 
   const workersCount = people.filter(p => p.category === 'Worker').length;
@@ -1204,7 +1256,13 @@ function Portal({session, leave, notice, recovering}) {
           </div>
         </div>
      {/* TAB 1: OVERVIEW & NOTICE BOARD */}
-        {activeTab === 'users' && <UserManagement actor={snapshot.actor} token={session?.access_token} reload={reload}/>}
+        {activeTab === 'directory' && (hasGrant('read') || (canInvite && !canEditModule('directory'))) && (
+          <details open={!canEditModule('directory')} className="bg-white border rounded-xl p-4">
+            <summary className="cursor-pointer font-bold">{canEditModule('directory') ? 'Manage worker logins, roles and permissions' : 'Worker accounts'}</summary>
+            <UserManagement actor={snapshot.actor} token={session?.access_token} reload={reload}
+              people={people} version={snapshot.version} showInvite={!canEditModule('directory')}/>
+          </details>
+        )}
         {activeTab === 'overview' && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2 space-y-4">
@@ -1461,15 +1519,8 @@ function Portal({session, leave, notice, recovering}) {
                       <div key={idx} className="grid grid-cols-12 gap-2 items-center">
                         <input type="text" placeholder="Time..." value={row.time} onChange={(e) => handleDraftSlotChange(idx, 'time', e.target.value)} className="col-span-3 sm:col-span-2 px-2.5 py-2 text-sm font-mono border border-slate-300 rounded-lg bg-white" />
                         <input type="text" placeholder="Duty / Ministration Slot..." value={row.slot} onChange={(e) => handleDraftSlotChange(idx, 'slot', e.target.value)} className="col-span-9 sm:col-span-5 px-2.5 py-2 text-sm border border-slate-300 rounded-lg bg-white" />
-                        <select aria-label={`Minister or worker for slot ${idx + 1}`}
-                          value={row.worker === 'Unassigned' ? '' : row.worker}
-                          onChange={e => handleDraftSlotChange(idx, 'worker', e.target.value)}
-                          className="col-span-10 sm:col-span-4 min-w-0 px-2.5 py-2 text-sm font-semibold border border-slate-300 rounded-lg bg-white">
-                          <option value="">Unassigned</option>
-                          {row.worker && row.worker !== 'Unassigned' && !rosterWorkers.includes(row.worker) &&
-                            <option disabled value={row.worker}>{row.worker} (no longer listed)</option>}
-                          {rosterWorkers.map(name => <option key={name} value={name}>{name}</option>)}
-                        </select>
+                        <WorkerPicker workers={rosterWorkers} value={row.worker} slot={idx + 1}
+                          onSelect={name => handleDraftSlotChange(idx, 'worker', name)}/>
                         <button type="button" onClick={() => handleRemoveDraftSlot(idx)} className="col-span-2 sm:col-span-1 flex justify-center text-slate-400 hover:text-red-600 py-1.5"><Trash2 className="w-4 h-4" /></button>
                       </div>
                     ))}
@@ -2425,25 +2476,27 @@ function Portal({session, leave, notice, recovering}) {
               <div className="bg-white border border-[#dce3f0] rounded-2xl p-5 shadow-xs">
                 <div className="flex items-center justify-between mb-3">
                   <div>
-                    <h3 className="font-bold text-[#0d2247] text-lg">Add Worker or Member Particulars</h3>
-                    <p className="text-sm text-slate-500">Capture Full Name, Phone Number, Home Address, Emergency Contact, and Location</p>
+                    <h3 className="font-bold text-[#0d2247] text-lg">{loginTarget ? 'Set up worker login for ' + loginTarget.fullName : canInvite ? 'Add worker or member' : 'Add member'}</h3>
+                    <p className="text-sm text-slate-500">{addingWorker ? 'New logins receive an email to set their first password.' : 'Members are added without a portal login.'}</p>
                   </div>
                   <button onClick={exportDirectoryCsv} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold bg-[#f4f6fa] hover:bg-[#e6ecf6] text-[#0d2247] border border-[#cbd5e6]">
                     <Download className="w-4 h-4" />Export CSV
                   </button>
                 </div>
 
-                <form onSubmit={handleAddPerson} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                {workerNotice && <p role="status" className="mb-3 rounded-lg bg-blue-50 p-3">{workerNotice}</p>}
+                <form ref={workerForm} key={loginTarget?.id || 'new'} onSubmit={handleAddPerson} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  {!loginTarget && <>
                   <div>
                     <label className="block text-sm font-semibold text-[#0d2247] mb-1">Classification</label>
-                    <select value={newPersonForm.category} onChange={(e) => setNewPersonForm({ ...newPersonForm, category: e.target.value })} className="w-full px-3 py-2 text-sm font-bold border border-[#dfc078] rounded-lg bg-[#fef9ea]">
-                      <option value="Worker">Worker</option>
+                    <select aria-label="Classification" value={addingWorker ? 'Worker' : 'Member'} onChange={(e) => setNewPersonForm({ ...newPersonForm, category: e.target.value })} className="w-full px-3 py-2 text-sm font-bold border border-[#dfc078] rounded-lg bg-[#fef9ea]">
+                      {canInvite && <option value="Worker">Worker</option>}
                       <option value="Member">Member</option>
                     </select>
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-[#0d2247] mb-1">Full Name</label>
-                    <input type="text" placeholder="Type full name..." value={newPersonForm.fullName} onChange={(e) => setNewPersonForm({ ...newPersonForm, fullName: e.target.value })} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" required />
+                    <input type="text" maxLength={100} placeholder="Type full name..." value={newPersonForm.fullName} onChange={(e) => setNewPersonForm({ ...newPersonForm, fullName: e.target.value })} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" required />
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-[#0d2247] mb-1">Phone Number</label>
@@ -2469,8 +2522,23 @@ function Portal({session, leave, notice, recovering}) {
                     <label className="block text-sm font-semibold text-[#0d2247] mb-1">Ministry Units / Fellowship Group (comma-separated)</label>
                     <input type="text" placeholder="Type units or groups..." value={newPersonForm.unitsText} onChange={(e) => setNewPersonForm({ ...newPersonForm, unitsText: e.target.value })} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
                   </div>
+                  </>}
+                  {addingWorker && <>
+                    {loginTarget && isHeadPastor && <label className="text-sm font-semibold">Login
+                      <select className="w-full border rounded-lg p-2" value={existingLogin} onChange={e => setExistingLogin(e.target.value)}>
+                        <option value="">Invite by email</option>
+                        {loginOptions.map(u => <option key={u.id} value={u.id}>Link {u.name} ({u.role})</option>)}
+                      </select>
+                    </label>}
+                    <label className="text-sm font-semibold">Worker email
+                      <input name="email" type="email" autoComplete="off" maxLength={254} required className="w-full border rounded-lg p-2"/>
+                    </label>
+                    {existingLogin ? <p>Enter the existing login email to verify the match. No invitation will be sent.</p>
+                      : hasGrant('assign_role') ? <RoleSelect admin={isHeadPastor}/> : <p>Role: Public member</p>}
+                  </>}
+                  {loginTarget && <button type="button" className="underline" onClick={() => {setLoginTarget(null); setExistingLogin(''); setWorkerNotice('');}}>Cancel</button>}
                   <div className="flex items-end">
-                    <button type="submit" className="w-full px-4 py-2 bg-[#0d2247] hover:bg-[#163466] text-white text-sm font-semibold rounded-lg">Save to {newPersonForm.category}s</button>
+                    <button type="submit" className="w-full px-4 py-2 bg-[#0d2247] hover:bg-[#163466] text-white text-sm font-semibold rounded-lg">{addingWorker ? existingLogin ? 'Link existing login' : 'Save worker and invite' : 'Save member'}</button>
                   </div>
                 </form>
               </div>
@@ -2488,7 +2556,7 @@ function Portal({session, leave, notice, recovering}) {
                   </button>
                   <div className="relative">
                     <Search className="w-4 h-4 text-slate-400 absolute left-2.5 top-2.5" />
-                    <input type="text" placeholder="Search name, phone, address..." value={dirSearch} onChange={(e) => setDirSearch(e.target.value)} className="pl-8 pr-3 py-1.5 text-sm border border-slate-300 rounded-lg w-52" />
+                    <input type="text" placeholder="Search name, email, phone..." value={dirSearch} onChange={(e) => setDirSearch(e.target.value)} className="pl-8 pr-3 py-1.5 text-sm border border-slate-300 rounded-lg w-52" />
                   </div>
                   <input type="text" list="dlbc-locations-list" autoComplete="off" placeholder="Filter location..." value={dirLocationFilter} onChange={(e) => setDirLocationFilter(e.target.value)} className="px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg w-40" />
                 </div>
@@ -2510,10 +2578,15 @@ function Portal({session, leave, notice, recovering}) {
                         <tr key={person.id} className="hover:bg-[#f8fafd] align-top">
                           <td className="py-3 pr-2">
                             {isEditing ? (
-                              <input type="text" value={editPersonDraft.fullName} onChange={(e) => setEditPersonDraft({ ...editPersonDraft, fullName: e.target.value })} className="px-2 py-1 border border-slate-300 rounded w-full" />
+                              <input type="text" readOnly={!!person.profileId} value={editPersonDraft.fullName} onChange={(e) => setEditPersonDraft({ ...editPersonDraft, fullName: e.target.value })} className="px-2 py-1 border border-slate-300 rounded w-full" />
                             ) : (
                               <div><div className="font-bold text-[#0d2247]">{person.fullName}</div><div className="text-xs text-slate-500">{person.units.join(' • ')}</div></div>
                             )}
+                            {person.email && <div className="text-sm text-slate-600">{person.email}</div>}
+                            {!person.profileId && canInvite && canEditModule('directory') &&
+                              <button type="button" className="text-blue-800 underline" onClick={() => startLogin(person)}>
+                                {person.category === 'Worker' ? 'Set up login' : 'Make worker and set up login'}
+                              </button>}
                           </td>
                           <td className="py-3 pr-2 font-mono">
                             {isEditing ? <input type="text" value={editPersonDraft.phone} onChange={(e) => setEditPersonDraft({ ...editPersonDraft, phone: e.target.value })} className="px-2 py-1 border border-slate-300 rounded w-32" /> : person.phone}
@@ -2535,7 +2608,7 @@ function Portal({session, leave, notice, recovering}) {
                             {isEditing ? <input type="text" list="dlbc-locations-list" autoComplete="off" value={editPersonDraft.location} onChange={(e) => setEditPersonDraft({ ...editPersonDraft, location: e.target.value })} className="px-2 py-1 border border-slate-300 rounded w-28" /> : (person.location || '—')}
                           </td>
                           <td className="py-3 pr-2">
-                            {canEditModule('directory') ? (
+                            {canEditModule('directory') && !person.profileId && person.category === 'Worker' ? (
                               <select value={person.category} onChange={(e) => handleToggleCategory(person.id, e.target.value)} className={`px-2.5 py-1 rounded text-xs font-bold border ${person.category === 'Worker' ? 'bg-[#fef9ea] text-[#8a5d05] border-[#f2d488]' : 'bg-[#eef2f9] text-[#0d2247] border-[#cbd5e6]'}`}>
                                 <option value="Worker">Worker</option>
                                 <option value="Member">Member</option>
@@ -2554,7 +2627,7 @@ function Portal({session, leave, notice, recovering}) {
                               ) : (
                                 <>
                                   <button type="button" onClick={() => { setEditingPersonId(person.id); setEditPersonDraft({ ...person }); }} className="px-2.5 py-1 bg-[#f4f6fa] hover:bg-[#e6ecf6] text-[#0d2247] border border-[#cbd5e6] rounded text-xs font-semibold">Edit</button>
-                                  <button type="button" onClick={() => handleDeletePerson(person)} className="px-2.5 py-1 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded text-xs font-semibold">Delete</button>
+                                  {!person.profileId && <button type="button" onClick={() => handleDeletePerson(person)} className="px-2.5 py-1 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded text-xs font-semibold">Delete</button>}
                                 </>
                               )}
                             </td>

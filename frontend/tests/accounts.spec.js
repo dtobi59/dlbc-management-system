@@ -10,7 +10,7 @@ test.beforeEach(async ({page}) => {
 const state = {version:0, actor:{id:'fixture',role:'public_member',name:'Creator',permissions:['user.create']},
   data:{attendance:[],people:[],newcomers:[],plansByYear:{},activityLog:[],weeklyServices:[],rosters:[],faPolicy:{canEdit:false,restrictedModules:{}}}};
 
-test('creator invites a member without role controls', async ({page}) => {
+test('creator invites a worker without role controls', async ({page}) => {
   await page.route('**/test-api/state', route => route.fulfill({json:state}));
   let sent;
   await page.route('**/test-api/users', route => {
@@ -18,7 +18,7 @@ test('creator invites a member without role controls', async ({page}) => {
     return route.fulfill({status:201,json:{id:'new'}});
   });
   await page.goto('/');
-  await page.getByText('User Management',{exact:true}).click();
+  await page.getByText('Workers, Access & Audit',{exact:true}).click();
   await expect(page.locator('select[name=role]')).toHaveCount(0);
   await page.getByLabel('Full name').fill('Test Member');
   await page.getByLabel('Email address').fill('test@example.org');
@@ -43,6 +43,7 @@ test('first login requires matching passwords and returns to sign in', async ({p
 
 test('roster lists workers including ministers and excludes ordinary members', async ({page}) => {
   const people = [
+    ...Array.from({length:498}, (_, i) => ({id:'w'+i,fullName:'Worker '+i,category:'Worker',units:[]})),
     {id:'m',fullName:'Ada Minister',category:'Worker',units:['Ministers']},
     {id:'w',fullName:'Ben Worker',category:'Worker',units:['Choir']},
     {id:'p',fullName:'Chris Member',category:'Member',units:[]}
@@ -53,7 +54,42 @@ test('roster lists workers including ministers and excludes ordinary members', a
   await page.getByText('Ministering Rosters',{exact:true}).first().click();
   await page.getByText('Create New Roster').click();
   const picker = page.getByLabel('Minister or worker for slot 1');
-  await expect(picker.locator('option')).toHaveText(['Unassigned','Ada Minister','Ben Worker']);
-  await picker.selectOption('Ada Minister');
+  await picker.click();
+  await expect(page.getByRole('status')).toContainText('500 matching workers');
+  await picker.fill('MIN ada');
+  await page.getByRole('option',{name:'Ada Minister'}).click();
   await expect(picker).toHaveValue('Ada Minister');
+  await picker.fill('Chris');
+  await expect(page.getByRole('status')).toHaveText('No matching workers');
+  await picker.press('Escape');
+  await expect(picker).toHaveValue('Ada Minister');
+  await picker.fill('497');
+  await picker.press('Enter');
+  await expect(picker).toHaveValue('Worker 497');
+  await page.getByLabel('Clear worker for slot 1').click();
+  await expect(picker).toHaveValue('');
+});
+
+test('Head Pastor creates a worker with email and role in one submission', async ({page}) => {
+  const snapshot = {...state, actor:{id:'fixture',role:'head_pastor',name:'Admin'}};
+  await page.route('**/test-api/state', route => route.fulfill({json:snapshot}));
+  let sent;
+  await page.route('**/test-api/users', route => {
+    if (route.request().method() === 'GET') return route.fulfill({json:[]});
+    sent = route.request().postDataJSON();
+    return route.fulfill({status:201,json:{id:'new',workerId:'worker'}});
+  });
+  await page.goto('/');
+  await page.getByText('Workers, Access & Audit',{exact:true}).click();
+  await page.getByLabel('Classification',{exact:true}).selectOption('Member');
+  await expect(page.getByLabel('Worker email')).toHaveCount(0);
+  await page.getByLabel('Classification',{exact:true}).selectOption('Worker');
+  const form = page.locator('form').filter({hasText:'Save worker and invite'});
+  for (const input of await form.locator('input[type=text][required]').all()) await input.fill('Test');
+  await page.getByPlaceholder('Type full name...').fill('Test Worker');
+  await page.getByLabel('Worker email').fill('worker@example.org');
+  await form.locator('select[name=role]').selectOption('full_access');
+  await page.getByText('Save worker and invite',{exact:true}).click();
+  await expect(page.getByRole('status')).toContainText('Worker saved');
+  expect(sent).toMatchObject({name:'Test Worker',email:'worker@example.org',role:'full_access',details:{phone:'Test'}});
 });

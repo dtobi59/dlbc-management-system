@@ -2,7 +2,7 @@
 
 ## Enable user invitations
 
-1. Back up the development database. From backend with the virtual environment active and DATABASE_URL verified, run `python -m alembic upgrade head` before releasing the API. Revision 0002_accounts preserves existing accounts, defaults them to active and grants no delegated permissions.
+1. Back up the development database. From backend with the virtual environment active and DATABASE_URL verified, run `python -m alembic upgrade head` before releasing the API. Revision 0003_worker_login adds unique worker email and profile links. Existing people are preserved without sending mail. Use Set up login on each existing worker to invite them or link a verified existing account. Deploy the backend before the frontend.
 2. In the existing Render service set PORTAL_ORIGIN to `https://dlbc-dtobi59-development.vercel.app` and include it in CORS_ORIGINS. Store the project's Supabase server secret or legacy service role key as SUPABASE_SERVICE_ROLE_KEY on the API only. Never put this in Vite, the repository or a support message.
 3. In Supabase Authentication URL Configuration allow `https://dlbc-dtobi59-development.vercel.app/?setup=password`. Set the Site URL to the development portal. Configure [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) for recipients outside the project team. Disable public signup for invitation-only access.
 4. In the Invite user email template keep the Supabase confirmation URL and use wording such as `<p>Welcome to DLBC Poland.</p><a href="{{ .ConfirmationURL }}">Set your password for first sign-in</a>`. Keep the confirmation link in the recovery template too.

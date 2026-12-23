@@ -1,6 +1,12 @@
 # Authentication
 
-Head Pastors grant per-account permissions in User Management. Directory entries never create accounts or send invitations. The API checks the active profile on every authenticated request. Disabling access blocks portal requests while leaving the Supabase identity intact.
+Head Pastors grant permissions under Workers, Access & Audit > Manage worker logins, roles and permissions. Adding a worker requires an email and user.create. A single POST /users creates the worker and pending profile, links them by profileId, and requests a Supabase first-password email. Members have no login requirement. The email in the directory is the address used for onboarding. Only the profile role controls access.
+
+For existing workers choose Set up login. For a member choose Make worker and set up login. The API accepts personId to keep the original directory record. Head Pastors can supply an unlinked existingLogin UUID and the matching Supabase email to attach an existing account without sending mail or changing its role. No automatic name matching is performed. Rename or disable linked workers through account management. Their roster history is retained.
+
+Invitations and PostgreSQL are separate systems. Provider errors roll back the directory and profile writes. If the provider accepted an invitation before a timeout or database failure, reconcile the Auth user before retrying.
+
+The API checks the active profile on every authenticated request. Disabling access blocks portal requests while leaving the Supabase identity intact.
 
 | Endpoint | Required access |
 |---|---|

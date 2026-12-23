@@ -89,6 +89,31 @@ def write(engine, lock, module: str, payload: Change, actor):
                 and not changed
             ):
                 fail(403, "Module write denied")
+            if module == "people":
+                for key in added | changed | removed:
+                    old_person = before.get(key, {})
+                    person = after.get(key, {})
+                    if (
+                        person.get("category") == "Worker"
+                        and old_person.get("category") != "Worker"
+                    ):
+                        fail(422, "Use the worker invitation form to add a worker.")
+                    if any(
+                        person.get(field) != old_person.get(field)
+                        for field in ("email", "profileId")
+                    ):
+                        fail(
+                            422,
+                            "Worker login links cannot be changed through directory edits.",
+                        )
+                    if old_person.get("profileId") and (
+                        person.get("category") != "Worker"
+                        or person.get("fullName") != old_person["fullName"]
+                    ):
+                        fail(
+                            422,
+                            "Use account management to rename or disable a linked worker.",
+                        )
             if module == "rosters":
                 workers = {
                     p["fullName"].strip()

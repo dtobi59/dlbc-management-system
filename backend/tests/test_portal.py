@@ -64,8 +64,15 @@ def test_newcomer_lifecycle(client):
 def test_directory_category(client):
     c,_=client; p={'id':'p1','fullName':'Example','category':'Member','units':[],'accessRole':'head_pastor'}; r=write(c,'people',[p]); assert r.status_code==200 and r.json()['data']['people'][0]['accessRole']=='member'
 
+def seed_directory(c, people):
+    # Reproduce directory rows created before worker login provisioning.
+    from app.modules.portal.relational import replace
+    with c.app.state.engine.begin() as conn:
+        replace(conn, "people", people)
+
+
 def test_roster_crud(client):
-    assert write(client[0], 'people', [dict(id='w', category='Worker', fullName='Example', units=[])]).status_code == 200
+    seed_directory(client[0], [dict(id='w', category='Worker', fullName='Example', units=[])])
     c,_=client; r={'id':'r1','date':'2026-12-06','location':'Warsaw','serviceType':'Sunday','assignments':[{'time':'09:30','slot':'Prayer','worker':'Example'}]}; assert write(c,'rosters',[r]).status_code==200; r['assignments'][0]['slot']='Opening'; assert write(c,'rosters',[r]).status_code==200; assert write(c,'rosters',[]).status_code==200
 
 def test_service_schedule(client):
@@ -115,7 +122,7 @@ def test_roster_workers(client):
     c, _ = client
     people = [dict(id=kind, fullName=name, category=kind, units=[])
               for kind, name in [('Worker', 'Minister'), ('Member', 'Member only')]]
-    assert write(c, 'people', people).status_code == 200
+    seed_directory(c, people)
     slot = dict(time='09:00', slot='Message', worker='Minister')
     roster = dict(id='service', date='2026-12-06', location='Warsaw',
                   serviceType='Sunday', assignments=[slot])

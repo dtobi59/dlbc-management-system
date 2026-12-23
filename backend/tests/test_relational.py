@@ -108,11 +108,12 @@ def test_foreign_keys_and_rollback(tmp_path):
 
 def test_nested_order_and_cascade(tmp_path):
     app,c = session('sqlite:///'+str(tmp_path/'order.db'))
-    assert put(c,'people',[dict(id=name, fullName=name, category='Worker', units=[]) for name in ('A','B')]).status_code == 200
+    from test_portal import seed_directory
+    seed_directory(c,[dict(id=name, fullName=name, category='Worker', units=[]) for name in ('A','B')])
     roster = {'id':'r1','date':'2026-12-06','location':'Warsaw','serviceType':'Sunday','assignments':[
         {'time':'10:00','slot':'Message','worker':'B'}, {'time':'09:00','slot':'Prayer','worker':'A'}]}
     assert put(c,'rosters',[roster]).json()['data']['rosters'] == [roster]
-    person = {'id':'p1','fullName':'Example','category':'Worker','units':['Media','Choir','Media']}
+    person = {'id':'A','fullName':'Example','category':'Worker','units':['Media','Choir','Media']}
     assert put(c,'people',[person]).json()['data']['people'] == [person]
     assert put(c,'people',[]).status_code == 200
     assert put(c,'rosters',[]).status_code == 200
