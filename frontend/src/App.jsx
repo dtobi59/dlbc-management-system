@@ -1,3 +1,4 @@
+import { LocationSelect, LocationManager } from './Locations';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import {
   Users, Calendar, BarChart3, ShieldCheck, UserPlus, ClipboardList,
@@ -243,14 +244,8 @@ function Portal({session, leave, notice, recovering}) {
   const canEnterAttendance = isHeadPastor || accessLevel === 'usher_entry' || canEditModule('attendance');
   const canEnterNewcomers = isHeadPastor || accessLevel === 'usher_entry' || canEditModule('newcomers');
 
-  const knownLocations = useMemo(() => {
-    const set = new Set();
-    people.forEach(p => p.location && set.add(p.location.trim()));
-    attendance.forEach(a => a.location && set.add(a.location.trim()));
-    newcomers.forEach(n => n.location && set.add(n.location.trim()));
-    rosters.forEach(r => r.location && set.add(r.location.trim()));
-    return Array.from(set).filter(Boolean);
-  }, [people, attendance, newcomers, rosters]);
+  const knownLocations = snapshot?.locations ?? ['Warsaw', 'Gliwice'];
+
 
   const knownServiceTypes = useMemo(() => {
     const set = new Set();
@@ -384,7 +379,7 @@ function Portal({session, leave, notice, recovering}) {
     const locQ = analyticsLocation.trim().toLowerCase();
     const svcQ = analyticsServiceFilter.trim().toLowerCase();
     return attendance.filter(a => {
-      const locMatch = !locQ || (a.location || '').toLowerCase().includes(locQ);
+      const locMatch = !locQ || (a.location || '').toLowerCase() === locQ;
       const svcMatch = !svcQ || (a.serviceType || '').toLowerCase().includes(svcQ);
       return locMatch && svcMatch;
     });
@@ -442,7 +437,7 @@ function Portal({session, leave, notice, recovering}) {
 
   const serviceComparisonData = useMemo(() => {
     const locQ = analyticsLocation.trim().toLowerCase();
-    const locFiltered = !locQ ? attendance : attendance.filter(a => (a.location || '').toLowerCase().includes(locQ));
+    const locFiltered = !locQ ? attendance : attendance.filter(a => (a.location || '').toLowerCase() === locQ);
     const uniqueTypes = Array.from(new Set(locFiltered.map(a => a.serviceType).filter(Boolean)));
     return uniqueTypes.map(type => {
       const recs = locFiltered.filter(a => a.serviceType === type);
@@ -556,7 +551,7 @@ function Portal({session, leave, notice, recovering}) {
     const locQ = dirLocationFilter.trim().toLowerCase();
     return people.filter(p => {
       if (p.category !== directorySubTab) return false;
-      if (locQ && !(p.location || '').toLowerCase().includes(locQ)) return false;
+      if (locQ && (p.location || '').toLowerCase() !== locQ) return false;
       if (dirSearch.trim()) {
         const q = dirSearch.toLowerCase();
         return p.fullName.toLowerCase().includes(q) || (p.phone || '').toLowerCase().includes(q) || p.email?.toLowerCase().includes(q) ||
@@ -952,7 +947,7 @@ function Portal({session, leave, notice, recovering}) {
   const openNewRosterBuilder = () => {
     if (!canEditModule('rosters')) return;
     setEditingRosterId(null);
-    setRosterDraft({ date: new Date().toISOString().slice(0, 10), location: rosterLocationFilter || '', serviceType: rosterServiceFilter || '', assignments: [{ time: '09:30', slot: 'Opening Prayer & Moderation', worker: '' }, { time: '10:00', slot: 'Main Ministration / Message', worker: '' }] });
+    setRosterDraft({ date: new Date().toISOString().slice(0, 10), location: knownLocations.includes(rosterLocationFilter) ? rosterLocationFilter : '', serviceType: rosterServiceFilter || '', assignments: [{ time: '09:30', slot: 'Opening Prayer & Moderation', worker: '' }, { time: '10:00', slot: 'Main Ministration / Message', worker: '' }] });
     setShowRosterBuilder(true);
   };
 
@@ -999,7 +994,7 @@ function Portal({session, leave, notice, recovering}) {
     const locQ = rosterLocationFilter.trim().toLowerCase();
     const svcQ = rosterServiceFilter.trim().toLowerCase();
     return rosters
-      .filter(r => (!locQ || (r.location || '').toLowerCase().includes(locQ)) && (!svcQ || (r.serviceType || '').toLowerCase().includes(svcQ)))
+      .filter(r => (!locQ || (r.location || '').toLowerCase() === locQ) && (!svcQ || (r.serviceType || '').toLowerCase().includes(svcQ)))
       .sort((a, b) => b.date.localeCompare(a.date));
   }, [rosters, rosterLocationFilter, rosterServiceFilter]);
 
@@ -1086,9 +1081,6 @@ function Portal({session, leave, notice, recovering}) {
   if (!snapshot) return <div className="p-8">{serverError || 'Loading portal…'} <button onClick={() => reload().catch(e => setServerError(e.message))}>Retry</button></div>;
   return (
     <div className="min-h-screen bg-[#f4f6fa] text-[#0f1f3d] font-sans text-base">
-      <datalist id="dlbc-locations-list">
-        {knownLocations.map(loc => <option key={loc} value={loc} />)}
-      </datalist>
       <datalist id="dlbc-service-types-list">
         {knownServiceTypes.map(svc => <option key={svc} value={svc} />)}
       </datalist>
@@ -1260,7 +1252,7 @@ function Portal({session, leave, notice, recovering}) {
           <details open={!canEditModule('directory')} className="bg-white border rounded-xl p-4">
             <summary className="cursor-pointer font-bold">{canEditModule('directory') ? 'Manage worker logins, roles and permissions' : 'Worker accounts'}</summary>
             <UserManagement actor={snapshot.actor} token={session?.access_token} reload={reload}
-              people={people} version={snapshot.version} showInvite={!canEditModule('directory')}/>
+              people={people} locations={knownLocations} version={snapshot.version} showInvite={!canEditModule('directory')}/>
           </details>
         )}
         {activeTab === 'overview' && (
@@ -1467,7 +1459,7 @@ function Portal({session, leave, notice, recovering}) {
                 </div>
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Filter by Location</label>
-                  <input type="text" list="dlbc-locations-list" autoComplete="off" placeholder="Type location..." value={rosterLocationFilter} onChange={(e) => setRosterLocationFilter(e.target.value)} className="w-full px-3 py-2 text-sm font-semibold border border-slate-300 rounded-xl bg-[#f8fafd]" />
+                  <LocationSelect locations={knownLocations} filter value={rosterLocationFilter} onChange={(e) => setRosterLocationFilter(e.target.value)} className="w-full px-3 py-2 text-sm font-semibold border border-slate-300 rounded-xl bg-[#f8fafd]" />
                 </div>
                 <div className="flex items-end">
                   <div className="text-sm text-slate-500 bg-[#f8fafd] border border-[#dce3f0] rounded-xl px-3.5 py-2 w-full">
@@ -1482,7 +1474,7 @@ function Portal({session, leave, notice, recovering}) {
                 <div className="flex items-center justify-between border-b border-slate-200 pb-3">
                   <div>
                     <h4 className="font-bold text-[#0d2247] text-base">{editingRosterId ? 'Edit Ministering Roster' : 'Build Service / Program Roster'}</h4>
-                    <p className="text-sm text-slate-500">Type the Service / Program name, Date, and Location, then customize duty slots</p>
+                    <p className="text-sm text-slate-500">Enter the program name and date, select a location, then customize duty slots.</p>
                   </div>
                   <button onClick={() => setShowRosterBuilder(false)} className="text-slate-400 hover:text-slate-600"><X className="w-5 h-5" /></button>
                 </div>
@@ -1499,7 +1491,7 @@ function Portal({session, leave, notice, recovering}) {
                     </div>
                     <div>
                       <label className="block text-sm font-semibold text-[#0d2247] mb-1">Location</label>
-                      <input type="text" list="dlbc-locations-list" autoComplete="off" placeholder="Type location..." value={rosterDraft.location} onChange={(e) => setRosterDraft({ ...rosterDraft, location: e.target.value })} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" required />
+                      <LocationSelect locations={knownLocations} value={rosterDraft.location} onChange={(e) => setRosterDraft({ ...rosterDraft, location: e.target.value })} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" required />
                     </div>
                   </div>
 
@@ -1872,7 +1864,7 @@ function Portal({session, leave, notice, recovering}) {
           <div className="space-y-6">
             <div className="bg-white border border-[#dce3f0] rounded-2xl p-5 shadow-xs">
               <h3 className="font-bold text-[#0d2247] text-lg mb-1">Log Service Attendance</h3>
-              <p className="text-sm text-slate-500 mb-4">Enter Location and Service Type manually, and log Adults (M/F), Youth (B/G), Children (B/G), and Visitors (M/F)</p>
+              <p className="text-sm text-slate-500 mb-4">Select a location, enter a service type, and log Adults (M/F), Youth (B/G), Children (B/G), and Visitors (M/F)</p>
 
               <form onSubmit={handleAddAttendance} className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -1881,8 +1873,8 @@ function Portal({session, leave, notice, recovering}) {
                     <input type="date" value={attForm.date} onChange={(e) => setAttForm({ ...attForm, date: e.target.value })} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" required />
                   </div>
                   <div>
-                    <label className="block text-sm font-semibold text-[#0d2247] mb-1">Location (Type Yourself)</label>
-                    <input type="text" list="dlbc-locations-list" autoComplete="off" placeholder="Type location..." value={attForm.location} onChange={(e) => setAttForm({ ...attForm, location: e.target.value })} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" required />
+                    <label className="block text-sm font-semibold text-[#0d2247] mb-1">Location</label>
+                    <LocationSelect locations={knownLocations} value={attForm.location} onChange={(e) => setAttForm({ ...attForm, location: e.target.value })} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" required />
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-[#0d2247] mb-1">Service Type (Type Yourself)</label>
@@ -1992,7 +1984,7 @@ function Portal({session, leave, notice, recovering}) {
                             const draftTotal = (Number(editAttDraft.adultMale) || 0) + (Number(editAttDraft.adultFemale) || 0) + (Number(editAttDraft.youthBoys) || 0) + (Number(editAttDraft.youthGirls) || 0) + (Number(editAttDraft.childrenBoys) || 0) + (Number(editAttDraft.childrenGirls) || 0) + (Number(editAttDraft.visitorMale) || 0) + (Number(editAttDraft.visitorFemale) || 0);
                             return (
                               <tr key={rec.id} className="bg-[#fef9ea]">
-                                <td className="py-2.5 px-2"><input type="text" list="dlbc-locations-list" autoComplete="off" placeholder="Location..." value={editAttDraft.location} onChange={(e) => setEditAttDraft({ ...editAttDraft, location: e.target.value })} className="w-28 px-2 py-1 text-xs font-semibold border border-slate-300 rounded bg-white" /></td>
+                                <td className="py-2.5 px-2"><LocationSelect locations={knownLocations} value={editAttDraft.location} onChange={(e) => setEditAttDraft({ ...editAttDraft, location: e.target.value })} className="w-28 px-2 py-1 text-xs font-semibold border border-slate-300 rounded bg-white" /></td>
                                 <td className="py-2.5 px-2"><input type="text" list="dlbc-service-types-list" autoComplete="off" value={editAttDraft.serviceType} onChange={(e) => setEditAttDraft({ ...editAttDraft, serviceType: e.target.value })} className="w-36 px-2 py-1 text-xs border border-slate-300 rounded bg-white" /></td>
                                 <td className="py-2.5 px-2 whitespace-nowrap"><div className="flex items-center gap-1"><input type="number" min="0" value={editAttDraft.adultMale} onChange={(e) => setEditAttDraft({ ...editAttDraft, adultMale: e.target.value })} className="w-12 px-1.5 py-1 text-xs border border-slate-300 rounded bg-white" /><span className="text-xs text-slate-400">/</span><input type="number" min="0" value={editAttDraft.adultFemale} onChange={(e) => setEditAttDraft({ ...editAttDraft, adultFemale: e.target.value })} className="w-12 px-1.5 py-1 text-xs border border-slate-300 rounded bg-white" /></div></td>
                                 <td className="py-2.5 px-2 whitespace-nowrap"><div className="flex items-center gap-1"><input type="number" min="0" value={editAttDraft.youthBoys} onChange={(e) => setEditAttDraft({ ...editAttDraft, youthBoys: e.target.value })} className="w-12 px-1.5 py-1 text-xs border border-slate-300 rounded bg-white" /><span className="text-xs text-slate-400">/</span><input type="number" min="0" value={editAttDraft.youthGirls} onChange={(e) => setEditAttDraft({ ...editAttDraft, youthGirls: e.target.value })} className="w-12 px-1.5 py-1 text-xs border border-slate-300 rounded bg-white" /></div></td>
@@ -2085,7 +2077,7 @@ function Portal({session, leave, notice, recovering}) {
               <form onSubmit={handleAddNewcomer} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
                 <div><label className="block text-sm font-semibold text-[#0d2247] mb-1">Full Name</label><input type="text" value={ncForm.fullName} onChange={(e) => setNcForm({ ...ncForm, fullName: e.target.value })} placeholder="Type full name..." className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" required /></div>
                 <div><label className="block text-sm font-semibold text-[#0d2247] mb-1">Phone Number</label><input type="text" value={ncForm.phone} onChange={(e) => setNcForm({ ...ncForm, phone: e.target.value })} placeholder="Type phone..." className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" /></div>
-                <div><label className="block text-sm font-semibold text-[#0d2247] mb-1">Location (Type Yourself)</label><input type="text" list="dlbc-locations-list" autoComplete="off" placeholder="Type location..." value={ncForm.location} onChange={(e) => setNcForm({ ...ncForm, location: e.target.value })} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" required /></div>
+                <div><label className="block text-sm font-semibold text-[#0d2247] mb-1">Location</label><LocationSelect locations={knownLocations} value={ncForm.location} onChange={(e) => setNcForm({ ...ncForm, location: e.target.value })} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" required /></div>
                 <div><label className="block text-sm font-semibold text-[#0d2247] mb-1">Visit Date</label><input type="date" value={ncForm.visitDate} onChange={(e) => setNcForm({ ...ncForm, visitDate: e.target.value })} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" required /></div>
                 <div><label className="block text-sm font-semibold text-[#0d2247] mb-1">Follow-Up Worker</label><input type="text" value={ncForm.assignedFollowUp} onChange={(e) => setNcForm({ ...ncForm, assignedFollowUp: e.target.value })} placeholder="Type worker name..." className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" /></div>
                 <button type="submit" className="px-4 py-2 bg-[#0d2247] hover:bg-[#163466] text-white text-sm font-semibold rounded-lg">+ Save Newcomer</button>
@@ -2193,7 +2185,7 @@ function Portal({session, leave, notice, recovering}) {
                 </div>
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">4. Location Filter</label>
-                  <input type="text" list="dlbc-locations-list" autoComplete="off" placeholder="Type location to filter..." value={analyticsLocation} onChange={(e) => setAnalyticsLocation(e.target.value)} className="w-full px-3 py-2 text-sm font-semibold border border-slate-300 rounded-xl bg-[#f8fafd] text-[#0d2247]" />
+                  <LocationSelect locations={knownLocations} filter value={analyticsLocation} onChange={(e) => setAnalyticsLocation(e.target.value)} className="w-full px-3 py-2 text-sm font-semibold border border-slate-300 rounded-xl bg-[#f8fafd] text-[#0d2247]" />
                 </div>
               </div>
 
@@ -2415,6 +2407,7 @@ function Portal({session, leave, notice, recovering}) {
 {/* TAB 7: DIRECTORY, HP FA PERMISSIONS & HP ACTIVITY LOG */}
         {activeTab === 'directory' && hasOversightView && (
           <div className="space-y-6">
+            {isHeadPastor && <LocationManager locations={knownLocations} token={session?.access_token} reload={reload}/>}
             {isHeadPastor && (
               <div className="bg-white border-2 border-[#dfc078] rounded-2xl p-5 shadow-xs space-y-4">
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
@@ -2503,8 +2496,8 @@ function Portal({session, leave, notice, recovering}) {
                     <input type="text" placeholder="Type phone number..." value={newPersonForm.phone} onChange={(e) => setNewPersonForm({ ...newPersonForm, phone: e.target.value })} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" required />
                   </div>
                   <div>
-                    <label className="block text-sm font-semibold text-[#0d2247] mb-1">Location (Type Yourself)</label>
-                    <input type="text" list="dlbc-locations-list" autoComplete="off" placeholder="Type location..." value={newPersonForm.location} onChange={(e) => setNewPersonForm({ ...newPersonForm, location: e.target.value })} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" required />
+                    <label className="block text-sm font-semibold text-[#0d2247] mb-1">Location</label>
+                    <LocationSelect locations={knownLocations} value={newPersonForm.location} onChange={(e) => setNewPersonForm({ ...newPersonForm, location: e.target.value })} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" required />
                   </div>
                   <div className="sm:col-span-2">
                     <label className="block text-sm font-semibold text-[#0d2247] mb-1">Home Address</label>
@@ -2558,7 +2551,7 @@ function Portal({session, leave, notice, recovering}) {
                     <Search className="w-4 h-4 text-slate-400 absolute left-2.5 top-2.5" />
                     <input type="text" placeholder="Search name, email, phone..." value={dirSearch} onChange={(e) => setDirSearch(e.target.value)} className="pl-8 pr-3 py-1.5 text-sm border border-slate-300 rounded-lg w-52" />
                   </div>
-                  <input type="text" list="dlbc-locations-list" autoComplete="off" placeholder="Filter location..." value={dirLocationFilter} onChange={(e) => setDirLocationFilter(e.target.value)} className="px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg w-40" />
+                  <LocationSelect locations={knownLocations} filter value={dirLocationFilter} onChange={(e) => setDirLocationFilter(e.target.value)} className="px-2.5 py-1.5 text-sm border border-slate-300 rounded-lg w-40" />
                 </div>
               </div>
 
@@ -2605,7 +2598,7 @@ function Portal({session, leave, notice, recovering}) {
                             )}
                           </td>
                           <td className="py-3 pr-2">
-                            {isEditing ? <input type="text" list="dlbc-locations-list" autoComplete="off" value={editPersonDraft.location} onChange={(e) => setEditPersonDraft({ ...editPersonDraft, location: e.target.value })} className="px-2 py-1 border border-slate-300 rounded w-28" /> : (person.location || '—')}
+                            {isEditing ? <LocationSelect locations={knownLocations} value={editPersonDraft.location} onChange={(e) => setEditPersonDraft({ ...editPersonDraft, location: e.target.value })} className="px-2 py-1 border border-slate-300 rounded w-28" /> : (person.location || '—')}
                           </td>
                           <td className="py-3 pr-2">
                             {canEditModule('directory') && !person.profileId && person.category === 'Worker' ? (

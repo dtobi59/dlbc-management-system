@@ -225,3 +225,10 @@ def test_link_legacy(accounts):
     assert client.post("/users", json=args).status_code == 201
     assert all("/admin/users/" in path for path, _ in calls)
     assert client.get("/state").json()["data"]["people"][0]["profileId"] == target
+
+
+def test_invalid_worker_location_before_email(accounts):
+    client, admin, creator, target, calls = accounts
+    result = client.post("/users", json={**payload, "details":{"location":"Unknown"}})
+    assert result.status_code == 422
+    assert not calls

@@ -54,7 +54,7 @@ export function RoleSelect({admin, value}) {
   </select></label>;
 }
 
-export function UserManagement({actor, token, reload, showInvite, people, version}) {
+export function UserManagement({actor, token, reload, showInvite, people, locations, version}) {
   const admin = actor.role === 'head_pastor';
   const can = action => admin || actor.permissions?.includes('user.' + action);
   const [users, setUsers] = useState([]);
@@ -84,7 +84,8 @@ export function UserManagement({actor, token, reload, showInvite, people, versio
   function invite(event) {
     event.preventDefault();
     const form = event.currentTarget;
-    send('/users', 'POST', Object.fromEntries(new FormData(form)), 'Invitation requested. Ask the recipient to check their email.', form);
+    const {location, ...account} = Object.fromEntries(new FormData(form));
+    send('/users', 'POST', {...account, details:{location}}, 'Invitation requested. Ask the recipient to check their email.', form);
   }
   function edit(event, user) {
     event.preventDefault();
@@ -107,6 +108,10 @@ export function UserManagement({actor, token, reload, showInvite, people, versio
         <div className="grid md:grid-cols-3 gap-3">
           <label>Full name<input className={field} name="name" required maxLength={100}/></label>
           <label>Email address<input className={field} name="email" type="email" required maxLength={254}/></label>
+          <label>Location<select className={field} name="location" aria-label="Location" required defaultValue="">
+            <option value="">Select location</option>
+            {locations.map(name => <option key={name}>{name}</option>)}
+          </select></label>
           {can('assign_role') ? <RoleSelect admin={admin}/> : <p>Role · Public member</p>}
         </div>
         <button className={button}>Send invitation</button>

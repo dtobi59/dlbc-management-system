@@ -133,3 +133,30 @@ def test_roster_workers(client):
     assert write(c, 'rosters', [roster, dict(roster, id='copy')]).status_code == 422
     assert write(c, 'rosters', [dict(roster, assignments=[slot, slot])]).status_code == 422
     assert write(c, 'rosters', [dict(roster, assignments=[slot, dict(slot, worker='Unassigned')])]).status_code == 200
+
+
+def test_approved_locations(client):
+    c, actor = client
+    assert c.get('/state').json()['locations'] == ['Warsaw', 'Gliwice']
+    for role in ['full_access','usher_entry','public_member']:
+        actor['role'] = role
+        assert c.post('/locations', json={'name':'Krakow'}).status_code == 403
+    actor['role'] = 'head_pastor'
+    assert write(c,'attendance',[dict(attendance(), location='Krakow')]).status_code == 422
+    assert c.post('/locations', json={'name':'  '}).status_code == 422
+    assert c.post('/locations', json={'name':'  Krakow '}).status_code == 201
+    assert c.post('/locations', json={'name':'kRaKoW'}).status_code == 409
+    assert c.get('/audit').json()['items'][0]['targetLabel']=='Krakow'
+    assert write(c,'attendance',[dict(attendance(), location='Krakow')]).json()['locations']==['Warsaw','Gliwice','Krakow']
+    actor['role']='public_member'
+    assert c.get('/state').json()['locations']==['Warsaw','Gliwice','Krakow']
+
+
+def test_historical_location(client):
+    c, _ = client
+    old=dict(id='old', fullName='Example', category='Worker', location='Old place', units=[])
+    seed_directory(c,[old])
+    assert 'Old place' not in c.get('/state').json()['locations']
+    assert write(c,'people',[dict(old,phone='123')]).status_code==200
+    assert write(c,'people',[dict(old,location='Other place')]).status_code==422
+    assert c.post('/locations',json={'name':'Old place'}).status_code==201

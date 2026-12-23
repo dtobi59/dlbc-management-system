@@ -1,10 +1,15 @@
 from fastapi import APIRouter, Depends, Query
+from pydantic import BaseModel
 from sqlalchemy import text
 
 from app.core.exceptions import fail
 from app.core.permissions import view
-from app.modules.portal import repository, service
+from app.modules.portal import locations, repository, service
 from app.shared.schemas import Change
+
+
+class NewLocation(BaseModel):
+    name: str
 
 
 def build_router(engine, identity, lock):
@@ -30,7 +35,15 @@ def build_router(engine, identity, lock):
     def get_state(actor=Depends(identity)):
         with engine.begin() as conn:
             row = repository.load(conn, role=actor["role"])
-        return view(actor, row["data"], row["version"])
+            return {
+                **view(actor, row["data"], row["version"]),
+                "locations": locations.approved(conn),
+            }
+
+    @router.post("/locations", status_code=201)
+    def add_location(payload: NewLocation, actor=Depends(identity)):
+        with lock, engine.begin() as conn:
+            return locations.add(conn, actor, payload.name)
 
     @router.put("/modules/{module}")
     def write(module: str, payload: Change, actor=Depends(identity)):

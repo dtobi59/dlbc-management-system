@@ -22,9 +22,10 @@ test('creator invites a worker without role controls', async ({page}) => {
   await expect(page.locator('select[name=role]')).toHaveCount(0);
   await page.getByLabel('Full name').fill('Test Member');
   await page.getByLabel('Email address').fill('test@example.org');
+  await page.getByLabel('Location',{exact:true}).selectOption('Warsaw');
   await page.getByText('Send invitation',{exact:true}).click();
   await expect(page.getByRole('status')).toContainText('Invitation requested');
-  expect(sent).toEqual({name:'Test Member',email:'test@example.org'});
+  expect(sent).toEqual({name:'Test Member',email:'test@example.org',details:{location:'Warsaw'}});
 });
 
 test('first login requires matching passwords and returns to sign in', async ({page}) => {
@@ -86,10 +87,33 @@ test('Head Pastor creates a worker with email and role in one submission', async
   await page.getByLabel('Classification',{exact:true}).selectOption('Worker');
   const form = page.locator('form').filter({hasText:'Save worker and invite'});
   for (const input of await form.locator('input[type=text][required]').all()) await input.fill('Test');
+  await expect(form.getByLabel('Location').locator('option')).toHaveText(['Select location','Warsaw','Gliwice']);
+  await form.getByLabel('Location').selectOption('Gliwice');
   await page.getByPlaceholder('Type full name...').fill('Test Worker');
   await page.getByLabel('Worker email').fill('worker@example.org');
   await form.locator('select[name=role]').selectOption('full_access');
   await page.getByText('Save worker and invite',{exact:true}).click();
   await expect(page.getByRole('status')).toContainText('Worker saved');
-  expect(sent).toMatchObject({name:'Test Worker',email:'worker@example.org',role:'full_access',details:{phone:'Test'}});
+  expect(sent).toMatchObject({name:'Test Worker',email:'worker@example.org',role:'full_access',details:{phone:'Test',location:'Gliwice'}});
+});
+
+test('Head Pastor adds a location shared with the roster builder', async ({page}) => {
+  const snapshot = {...state, actor:{id:'fixture',role:'head_pastor',name:'Admin'},locations:['Warsaw','Gliwice']};
+  await page.route('**/test-api/state', route => route.fulfill({json:snapshot}));
+  await page.route('**/test-api/users', route => route.fulfill({json:[]}));
+  await page.route('**/test-api/locations', route => {
+    const {name} = route.request().postDataJSON();
+    snapshot.locations.push(name);
+    snapshot.version++;
+    return route.fulfill({status:201,json:{name,locations:snapshot.locations}});
+  });
+  await page.goto('/');
+  await page.getByText('Workers, Access & Audit',{exact:true}).click();
+  await page.getByText('Manage locations (2)').click();
+  await page.getByLabel('New location').fill('Krakow');
+  await page.getByText('Add location',{exact:true}).click();
+  await expect(page.getByText('Krakow added.')).toBeVisible();
+  await page.getByText('Ministering Rosters',{exact:true}).first().click();
+  await page.getByText('Create New Roster').click();
+  await page.getByLabel('Location',{exact:true}).selectOption('Krakow');
 });

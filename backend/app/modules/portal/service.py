@@ -8,7 +8,7 @@ from app.modules.attendance.service import validate as validate_attendance
 from app.modules.audit.service import record
 from app.modules.directory.service import validate as validate_directory
 from app.modules.newcomers.service import validate as validate_newcomers
-from app.modules.portal import repository
+from app.modules.portal import locations, repository
 from app.modules.rosters.service import validate as validate_rosters
 from app.modules.rosters.service import validate_workers
 from app.modules.services.service import validate as validate_services
@@ -37,6 +37,7 @@ def write(engine, lock, module: str, payload: Change, actor):
         row = repository.load(conn, lock=True)
         if payload.version != row["version"]:
             fail(409, "Records changed; reload and retry")
+        choices = locations.approved(conn)
         state = copy.deepcopy(row["data"])
         old = state[module]
         new = copy.deepcopy(payload.value)
@@ -122,6 +123,8 @@ def write(engine, lock, module: str, payload: Change, actor):
                 }
             for k, r in after.items():
                 VALIDATORS[module](r)
+                if r.get("location") != before.get(k, {}).get("location"):
+                    locations.validate_location(r.get("location"), choices)
                 if module == "rosters" and k in added | changed:
                     validate_workers(r, before.get(k, {}), workers)
                 if module == "attendance":
@@ -157,4 +160,7 @@ def write(engine, lock, module: str, payload: Change, actor):
             fail(422, "Unsupported or invalid record fields")
         if result != 1:
             fail(409, "Concurrent update")
-        return view(actor, repository.load(conn)["data"], version)
+        return {
+            **view(actor, repository.load(conn)["data"], version),
+            "locations": choices,
+        }

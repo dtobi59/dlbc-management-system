@@ -55,7 +55,11 @@ revision = table(
     CheckConstraint("id = 1"),
     CheckConstraint("version >= 0"),
 )
-locations = table("locations", pk("name"))
+locations = table(
+    "locations",
+    pk("name"),
+    Column("approved", Boolean, nullable=False, server_default=false()),
+)
 service_types = table("service_types", pk("name"))
 units = table("units", pk("name"))
 people = table(

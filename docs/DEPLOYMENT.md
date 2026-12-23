@@ -1,5 +1,9 @@
 # Render and Vercel
 
+## Shared locations
+
+Apply Alembic revision 0004_locations before deploying the updated API and frontend. It enables Warsaw and Gliwice in the location dropdowns and preserves historical references. The Head Pastor can add locations under Workers, Access & Audit > Manage locations. Other open sessions can use Refresh shared records to get the updated list.
+
 ## Enable user invitations
 
 1. Back up the development database. From backend with the virtual environment active and DATABASE_URL verified, run `python -m alembic upgrade head` before releasing the API. Revision 0003_worker_login adds unique worker email and profile links. Existing people are preserved without sending mail. Use Set up login on each existing worker to invite them or link a verified existing account. Deploy the backend before the frontend.

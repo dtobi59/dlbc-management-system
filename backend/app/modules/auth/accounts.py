@@ -16,7 +16,7 @@ from app.core.exceptions import fail
 from app.core.models import people, profiles, revision
 from app.core.permissions import editable
 from app.modules.audit.service import record
-from app.modules.portal import repository
+from app.modules.portal import locations, repository
 from app.modules.portal.relational import append_audit
 
 Role = Literal["public_member", "usher_entry", "full_access", "head_pastor"]
@@ -185,6 +185,9 @@ def accounts(engine, identity, verified):
                     ):
                         fail(409, "Select a current directory entry without a login.")
                 else:
+                    locations.validate_location(
+                        payload.details.location, locations.approved(conn)
+                    )
                     person = dict(
                         id="p-" + str(uuid4()),
                         fullName=payload.name,
