@@ -24,11 +24,11 @@ export default function AccessPolicy() {
   return (
     <details className="panel access-options">
       <summary>Full Access permissions</summary>{' '}
-      <div className="bg-white border-2 border-[#dfc078] rounded-2xl p-5 shadow-xs space-y-4">
+      <div className="bg-white border-2 border-brand-line rounded-2xl p-5 shadow-xs space-y-4">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div>
-            <h3 className="font-bold text-[#0d2247] text-lg flex items-center gap-2">
-              <Sliders className="w-5 h-5 text-[#9a6b06]" />
+            <h3 className="font-bold text-brand text-lg flex items-center gap-2">
+              <Sliders className="w-5 h-5 text-brand-link" />
               Full Access permissions
             </h3>
             <p className="text-sm text-slate-500">
@@ -42,7 +42,7 @@ export default function AccessPolicy() {
             className={`px-4 py-2 rounded-xl text-sm font-extrabold border transition shrink-0 ${
               faPolicy.canEdit
                 ? 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-600'
-                : 'bg-[#fef9ea] hover:bg-[#fef0c7] text-[#8a5d05] border-[#f2d488]'
+                : 'bg-brand-light hover:bg-brand-light text-brand-link border-brand-line'
             }`}
           >
             {faPolicy.canEdit
@@ -69,7 +69,7 @@ export default function AccessPolicy() {
                 className={`p-2.5 rounded-xl border text-left transition ${
                   restricted
                     ? 'bg-rose-50 border-rose-200 text-rose-800'
-                    : 'bg-[#f8fafd] border-[#dce3f0] text-[#0d2247]'
+                    : 'bg-[#f8fafd] border-[#dce3f0] text-brand'
                 }`}
               >
                 <div className="text-xs font-extrabold">{mod.label}</div>

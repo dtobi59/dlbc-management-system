@@ -1,5 +1,6 @@
+import ChurchLogo from '../shared/ChurchLogo';
 import React, { useEffect, useRef, useState } from 'react';
-import { LockKeyhole, X, Eye, EyeOff } from 'lucide-react';
+import { X, Eye, EyeOff } from 'lucide-react';
 import { supabase } from '../api';
 export default function Login({ close }) {
   const ref = useRef(null);
@@ -32,7 +33,7 @@ export default function Login({ close }) {
       <button className="absolute top-5 right-5" aria-label="Close sign in" onClick={close}>
         <X size={20} />
       </button>
-      <LockKeyhole size={27} />
+      <ChurchLogo />
       <h2 id="entry-title">Sign in to DLBC Poland</h2>
       <p>Use your church portal account to continue.</p>
       <form onSubmit={submit}>

@@ -31,14 +31,14 @@ export function LocationManager({locations, token, reload}) {
     finally { setBusy(false); }
   }
   return <details className="rounded-xl border bg-white p-4">
-    <summary className="cursor-pointer font-bold text-[#0d2247]">Manage locations ({locations.length})</summary>
+    <summary className="cursor-pointer font-bold text-brand">Manage locations ({locations.length})</summary>
     <ul className="my-3 flex flex-wrap gap-2">
       {locations.map(name => <li className="rounded-lg bg-slate-100 px-3 py-1" key={name}>{name}</li>)}
     </ul>
     <form className="flex flex-wrap gap-2" onSubmit={add}>
       <input aria-label="New location" name="name" required maxLength={80} placeholder="New location"
         className="rounded-lg border border-slate-300 px-3 py-2" disabled={busy}/>
-      <button disabled={busy} className="rounded-lg bg-[#0d2247] px-4 py-2 font-semibold text-white">Add location</button>
+      <button disabled={busy} className="rounded-lg bg-brand px-4 py-2 font-semibold text-white">Add location</button>
     </form>
     {message && <p className="mt-2 text-sm" role="status">{message}</p>}
   </details>;

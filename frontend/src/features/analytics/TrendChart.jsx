@@ -13,7 +13,7 @@ export default function TrendChart({
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
-          <h4 className="font-bold text-[#0d2247] text-base">Attendance trends</h4>
+          <h4 className="font-bold text-brand text-base">Attendance trends</h4>
           <p className="text-sm text-slate-500">
             {analyticsLocation.trim() || 'All Locations'} • {analyticsServiceFilter.trim() || 'All Services'}
           </p>
@@ -21,7 +21,7 @@ export default function TrendChart({
         <button
           type="button"
           onClick={() => setShowAreaFill((prev) => !prev)}
-          className={`px-3.5 py-1.5 rounded-lg text-sm font-bold border self-start transition ${showAreaFill ? 'bg-[#0d2247] text-white border-[#0d2247]' : 'bg-[#f4f6fa] text-[#0d2247] border-[#cbd5e6]'}`}
+          className={`px-3.5 py-1.5 rounded-lg text-sm font-bold border self-start transition ${showAreaFill ? 'bg-brand text-white border-brand' : 'bg-[#f4f6fa] text-brand border-[#cbd5e6]'}`}
         >
           {showAreaFill ? 'Area Shading: ON' : 'Line Only (Area OFF)'}
         </button>
@@ -36,7 +36,7 @@ export default function TrendChart({
               key={opt.key}
               type="button"
               onClick={() => toggleTrendSeries(opt.key)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border transition ${active ? 'bg-white text-[#0d2247] border-[#0d2247] shadow-2xs' : 'bg-transparent text-slate-500 border-slate-300'}`}
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border transition ${active ? 'bg-white text-brand border-brand shadow-2xs' : 'bg-transparent text-slate-500 border-slate-300'}`}
             >
               <span
                 className="w-2.5 h-2.5 rounded-full shrink-0"
@@ -49,8 +49,8 @@ export default function TrendChart({
       </div>
 
       {chronologicalTrendData.length === 1 ? (
-        <div className="p-6 rounded-xl bg-[#fef9ea] border border-[#f2d488] text-center space-y-2">
-          <div className="text-sm text-[#8a5d05] font-semibold">
+        <div className="p-6 rounded-xl bg-brand-light border border-brand-line text-center space-y-2">
+          <div className="text-sm text-brand-link font-semibold">
             1 Session Logged ({chronologicalTrendData[0].label})
           </div>
           <div className="flex flex-wrap justify-center gap-4 pt-1">
@@ -59,7 +59,7 @@ export default function TrendChart({
               return (
                 <div key={key} className="bg-white border border-[#e6ecf6] rounded-xl px-4 py-2">
                   <div className="text-xs text-slate-500">{opt?.label}</div>
-                  <div className="text-lg font-extrabold text-[#0d2247]">
+                  <div className="text-lg font-extrabold text-brand">
                     {chronologicalTrendData[0][key]}
                   </div>
                 </div>

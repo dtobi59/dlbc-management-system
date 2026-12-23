@@ -9,7 +9,7 @@ export default function AttendanceForm({
 }) {
   return (
     <div className="bg-white border border-[#dce3f0] rounded-2xl p-5 shadow-xs">
-      <h3 className="font-bold text-[#0d2247] text-lg mb-1">Log Service Attendance</h3>
+      <h3 className="font-bold text-brand text-lg mb-1">Log Service Attendance</h3>
       <p className="text-sm text-slate-500 mb-4">
         Select a location, enter a service type, and log Adults (M/F), Youth (B/G), Children (B/G), and
         Visitors (M/F)
@@ -18,7 +18,7 @@ export default function AttendanceForm({
       <form onSubmit={handleAddAttendance} className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
-            <label className="block text-sm font-semibold text-[#0d2247] mb-1">Service Date</label>
+            <label className="block text-sm font-semibold text-brand mb-1">Service Date</label>
             <input
               type="date"
               value={attForm.date}
@@ -28,7 +28,7 @@ export default function AttendanceForm({
             />
           </div>
           <div>
-            <label className="block text-sm font-semibold text-[#0d2247] mb-1">Location</label>
+            <label className="block text-sm font-semibold text-brand mb-1">Location</label>
             <LocationSelect
               locations={knownLocations}
               value={attForm.location}
@@ -38,7 +38,7 @@ export default function AttendanceForm({
             />
           </div>
           <div>
-            <label className="block text-sm font-semibold text-[#0d2247] mb-1">
+            <label className="block text-sm font-semibold text-brand mb-1">
               Service Type (Type Yourself)
             </label>
             <input
@@ -53,7 +53,7 @@ export default function AttendanceForm({
             />
           </div>
           <div>
-            <label className="block text-sm font-semibold text-[#0d2247] mb-1">Recorded By (Name)</label>
+            <label className="block text-sm font-semibold text-brand mb-1">Recorded By (Name)</label>
             <input
               type="text"
               placeholder="Public visitor"
@@ -68,7 +68,7 @@ export default function AttendanceForm({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="p-3.5 rounded-xl bg-[#f8fafd] border border-[#dce3f0] space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-sm font-bold text-[#0d2247]">Adults</span>
+              <span className="text-sm font-bold text-brand">Adults</span>
               <span className="text-xs font-semibold text-slate-500">
                 Subtotal: {(Number(attForm.adultMale) || 0) + (Number(attForm.adultFemale) || 0)}
               </span>
@@ -201,7 +201,7 @@ export default function AttendanceForm({
 
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pt-1">
           <div className="flex flex-wrap items-center gap-4">
-            <div className="px-3.5 py-2 rounded-xl bg-[#fef9ea] border border-[#f2d488] text-sm font-bold text-[#0d2247]">
+            <div className="px-3.5 py-2 rounded-xl bg-brand-light border border-brand-line text-sm font-bold text-brand">
               Grand Total:{' '}
               <span className="text-base font-extrabold">
                 {(Number(attForm.adultMale) || 0) +
@@ -216,7 +216,7 @@ export default function AttendanceForm({
             </div>
             {canViewOfferings && (
               <div className="w-48">
-                <label className="block text-xs font-semibold text-[#0d2247] mb-1">
+                <label className="block text-xs font-semibold text-brand mb-1">
                   Offering (PLN) <span className="text-slate-400 font-normal">(Optional)</span>
                 </label>
                 <input
@@ -233,7 +233,7 @@ export default function AttendanceForm({
           </div>
           <button
             type="submit"
-            className="px-5 py-2.5 bg-[#0d2247] hover:bg-[#163466] text-white text-sm font-semibold rounded-lg"
+            className="px-5 py-2.5 bg-brand hover:bg-brand-dark text-white text-sm font-semibold rounded-lg"
           >
             + Save Attendance Record
           </button>

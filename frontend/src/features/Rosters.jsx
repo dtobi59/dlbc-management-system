@@ -208,13 +208,13 @@ export default function Rosters() {
         <div className="bg-white border border-[#dce3f0] rounded-2xl p-5 shadow-xs space-y-4">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
             <div>
-              <h3 className="font-bold text-[#0d2247] text-lg">Service roster</h3>
+              <h3 className="font-bold text-brand text-lg">Service roster</h3>
               <p className="text-sm text-slate-500">Choose a program, month and week to see assignments.</p>
             </div>
             {canEditModule('rosters') && (
               <button
                 onClick={openNewRosterBuilder}
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0d2247] hover:bg-[#163466] text-white text-sm font-bold rounded-xl shadow-xs transition"
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-brand hover:bg-brand-dark text-white text-sm font-bold rounded-xl shadow-xs transition"
               >
                 <Plus className="w-4 h-4" />
                 Create New Roster
@@ -251,7 +251,7 @@ export default function Rosters() {
             </div>
             <div className="flex items-end">
               <div className="text-sm text-slate-500 bg-[#f8fafd] border border-[#dce3f0] rounded-xl px-3.5 py-2 w-full">
-                Showing <strong className="text-[#0d2247]">{filteredRosters.length}</strong> in selected view
+                Showing <strong className="text-brand">{filteredRosters.length}</strong> in selected view
                 ({locationFilteredRosters.length} total)
               </div>
             </div>
@@ -276,7 +276,7 @@ export default function Rosters() {
         {locationFilteredRosters.length === 0 ? (
           <div className="bg-white border border-dashed border-[#cdd7e8] rounded-2xl p-10 text-center">
             <Calendar className="w-8 h-8 text-slate-400 mx-auto mb-2" />
-            <h4 className="font-bold text-[#0d2247] text-base">
+            <h4 className="font-bold text-brand text-base">
               No rosters match this service or location filter
             </h4>
             <p className="text-sm text-slate-500 mt-1">Clear the filters above or create a new roster.</p>
@@ -299,7 +299,7 @@ export default function Rosters() {
                         setSelectedRosterMonth('');
                         setSelectedRosterWeek('ALL');
                       }}
-                      className={`px-4 py-2 rounded-xl text-sm font-bold border transition flex items-center gap-2 ${active ? 'bg-[#0d2247] text-white border-[#0d2247] shadow-xs' : 'bg-[#f8fafd] hover:bg-[#eef3fa] text-[#0d2247] border-[#dce3f0]'}`}
+                      className={`px-4 py-2 rounded-xl text-sm font-bold border transition flex items-center gap-2 ${active ? 'bg-brand text-white border-brand shadow-xs' : 'bg-[#f8fafd] hover:bg-[#eef3fa] text-brand border-[#dce3f0]'}`}
                     >
                       <span>{prog.name}</span>
                       <span
@@ -328,7 +328,7 @@ export default function Rosters() {
                         setSelectedRosterMonth(m.month);
                         setSelectedRosterWeek('ALL');
                       }}
-                      className={`px-3.5 py-1.5 rounded-xl text-sm font-bold border transition flex items-center gap-1.5 ${active ? 'bg-[#9a6b06] text-white border-[#9a6b06]' : 'bg-[#fef9ea] hover:bg-[#fef0c7] text-[#8a5d05] border-[#f2d488]'}`}
+                      className={`px-3.5 py-1.5 rounded-xl text-sm font-bold border transition flex items-center gap-1.5 ${active ? 'bg-brand-link text-white border-brand-link' : 'bg-brand-light hover:bg-brand-light text-brand-link border-brand-line'}`}
                     >
                       <span>{m.month}</span>
                       <span className="text-xs opacity-85">({m.count})</span>
@@ -346,7 +346,7 @@ export default function Rosters() {
                 <button
                   type="button"
                   onClick={() => setSelectedRosterWeek('ALL')}
-                  className={`px-3.5 py-1.5 rounded-xl text-sm font-bold border transition ${selectedRosterWeek === 'ALL' ? 'bg-[#0d2247] text-white border-[#0d2247]' : 'bg-[#f4f6fa] text-[#0d2247] border-[#dce3f0]'}`}
+                  className={`px-3.5 py-1.5 rounded-xl text-sm font-bold border transition ${selectedRosterWeek === 'ALL' ? 'bg-brand text-white border-brand' : 'bg-[#f4f6fa] text-brand border-[#dce3f0]'}`}
                 >
                   All Weeks ({monthRostersForProgram.length})
                 </button>
@@ -357,7 +357,7 @@ export default function Rosters() {
                       key={w.week}
                       type="button"
                       onClick={() => setSelectedRosterWeek(String(w.week))}
-                      className={`px-3.5 py-1.5 rounded-xl text-sm font-bold border transition ${active ? 'bg-[#0d2247] text-white border-[#0d2247]' : 'bg-[#f8fafd] hover:bg-[#eef3fa] text-[#0d2247] border-[#dce3f0]'}`}
+                      className={`px-3.5 py-1.5 rounded-xl text-sm font-bold border transition ${active ? 'bg-brand text-white border-brand' : 'bg-[#f8fafd] hover:bg-[#eef3fa] text-brand border-[#dce3f0]'}`}
                     >
                       Week {w.week} <span className="text-xs opacity-75">({w.count})</span>
                     </button>
@@ -376,15 +376,15 @@ export default function Rosters() {
                       <div>
                         <div className="flex flex-wrap items-center gap-1.5">
                           {r.location && (
-                            <span className="px-2.5 py-0.5 rounded bg-[#fef6df] text-[#8a5d05] border border-[#f2d488] text-xs font-bold">
+                            <span className="px-2.5 py-0.5 rounded bg-brand-light text-brand-link border border-brand-line text-xs font-bold">
                               {r.location}
                             </span>
                           )}
-                          <span className="px-2.5 py-0.5 rounded bg-[#eef2f9] text-[#0d2247] text-xs font-semibold">
+                          <span className="px-2.5 py-0.5 rounded bg-[#eef2f9] text-brand text-xs font-semibold">
                             {r.date} • Week {getWeekNumberInMonth(r.date)}
                           </span>
                         </div>
-                        <h4 className="font-bold text-[#0d2247] text-base mt-1.5">{r.serviceType}</h4>
+                        <h4 className="font-bold text-brand text-base mt-1.5">{r.serviceType}</h4>
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
                         <button
@@ -408,7 +408,7 @@ export default function Rosters() {
                             <button
                               aria-label="Edit roster"
                               onClick={() => openEditRosterBuilder(r)}
-                              className="p-1.5 bg-white hover:bg-[#e6ecf6] text-[#0d2247] border border-[#cbd5e6] rounded-lg"
+                              className="p-1.5 bg-white hover:bg-[#e6ecf6] text-brand border border-[#cbd5e6] rounded-lg"
                             >
                               <Edit3 className="w-4 h-4" />
                             </button>
@@ -430,7 +430,7 @@ export default function Rosters() {
                             <span className="font-mono text-slate-400 mr-2">{a.time}</span>
                             <span className="text-slate-700">{a.slot}</span>
                           </div>
-                          <span className="font-bold text-[#0d2247]">{a.worker}</span>
+                          <span className="font-bold text-brand">{a.worker}</span>
                         </div>
                       ))}
                     </div>

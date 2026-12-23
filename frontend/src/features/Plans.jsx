@@ -232,7 +232,7 @@ export default function Plans() {
       <div className="bg-white border border-[#dce3f0] rounded-2xl p-5 shadow-xs space-y-5">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-[#e3e9f3] pb-4">
           <div>
-            <h3 className="font-bold text-[#0d2247] text-lg">Annual Strategic Plan & Vision Tracker</h3>
+            <h3 className="font-bold text-brand text-lg">Annual Strategic Plan & Vision Tracker</h3>
             <p className="text-sm text-slate-500">
               Click a quarter tab to view activities, dates, targets, descriptions, and execution status
             </p>
@@ -246,7 +246,7 @@ export default function Plans() {
                   setEditingActivityId(null);
                   setEditActivityDraft(null);
                 }}
-                className={`px-3.5 py-1.5 rounded-lg text-sm font-bold transition ${activePlanYear === yr ? 'bg-[#0d2247] text-white shadow-xs' : 'bg-[#f4f6fa] text-[#0d2247] hover:bg-[#e6ecf6] border border-[#dce3f0]'}`}
+                className={`px-3.5 py-1.5 rounded-lg text-sm font-bold transition ${activePlanYear === yr ? 'bg-brand text-white shadow-xs' : 'bg-[#f4f6fa] text-brand hover:bg-[#e6ecf6] border border-[#dce3f0]'}`}
               >
                 {yr}
               </button>
@@ -263,7 +263,7 @@ export default function Plans() {
                 />
                 <button
                   type="submit"
-                  className="px-3 py-1.5 bg-[#eab308] hover:bg-[#facc15] text-[#0d2247] text-sm font-bold rounded-lg"
+                  className="px-3 py-1.5 bg-brand-link hover:bg-brand-dark text-white text-sm font-bold rounded-lg"
                 >
                   + Year
                 </button>
@@ -274,8 +274,8 @@ export default function Plans() {
 
         {!currentYearData ? (
           <div className="py-12 text-center border border-dashed border-[#cdd7e8] rounded-2xl bg-[#f8fafd] space-y-3">
-            <BookOpen className="w-8 h-8 text-[#0d2247]/50 mx-auto" />
-            <h4 className="font-bold text-[#0d2247] text-base">No Strategic Plan Year Created Yet</h4>
+            <BookOpen className="w-8 h-8 text-brand/50 mx-auto" />
+            <h4 className="font-bold text-brand text-base">No Strategic Plan Year Created Yet</h4>
             <p className="text-sm text-slate-500 max-w-md mx-auto">
               {canEditModule('plansAndNotices')
                 ? 'Type a year above and click "+ Year" to begin planning.'
@@ -284,9 +284,9 @@ export default function Plans() {
           </div>
         ) : (
           <div className="space-y-5">
-            <div className="bg-gradient-to-br from-[#fef9ea] to-[#fffdf7] border border-[#ebc978] rounded-2xl p-5 space-y-3">
+            <div className="bg-gradient-to-br from-brand-light to-[#fffdf7] border border-[#ebc978] rounded-2xl p-5 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-extrabold uppercase tracking-wider text-[#8a5d05]">
+                <span className="text-xs font-extrabold uppercase tracking-wider text-brand-link">
                   {activePlanYear} Theme, Scripture & Vision Note
                 </span>
                 {canEditModule('plansAndNotices') && (
@@ -304,30 +304,30 @@ export default function Plans() {
                 <div className="space-y-3">
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
                     <div className="md:col-span-8">
-                      <label className="block text-xs font-bold text-[#0d2247] mb-1">Theme Title</label>
+                      <label className="block text-xs font-bold text-brand mb-1">Theme Title</label>
                       <input
                         type="text"
                         key={activePlanYear + '-theme-' + currentYearData.theme}
                         defaultValue={currentYearData.theme}
                         onBlur={(e) => handleUpdateYearField('theme', e.target.value)}
                         placeholder={`Type ${activePlanYear} theme...`}
-                        className="w-full bg-white border border-[#dfc078] rounded-xl px-3.5 py-2 text-base font-bold text-[#0d2247]"
+                        className="w-full bg-white border border-brand-line rounded-xl px-3.5 py-2 text-base font-bold text-brand"
                       />
                     </div>
                     <div className="md:col-span-4">
-                      <label className="block text-xs font-bold text-[#0d2247] mb-1">Bible Reference</label>
+                      <label className="block text-xs font-bold text-brand mb-1">Bible Reference</label>
                       <input
                         type="text"
                         key={activePlanYear + '-bibleReference-' + currentYearData.bibleReference}
                         defaultValue={currentYearData.bibleReference}
                         onBlur={(e) => handleUpdateYearField('bibleReference', e.target.value)}
                         placeholder="e.g., Romans 8:29..."
-                        className="w-full bg-white border border-[#dfc078] rounded-xl px-3.5 py-2 text-sm font-semibold text-[#0d2247]"
+                        className="w-full bg-white border border-brand-line rounded-xl px-3.5 py-2 text-sm font-semibold text-brand"
                       />
                     </div>
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#0d2247] mb-1">
+                    <label className="block text-xs font-bold text-brand mb-1">
                       Theme Description / Summary
                     </label>
                     <textarea
@@ -336,18 +336,18 @@ export default function Plans() {
                       defaultValue={currentYearData.themeDescription}
                       onBlur={(e) => handleUpdateYearField('themeDescription', e.target.value)}
                       placeholder="Add a brief description or spiritual emphasis..."
-                      className="w-full bg-white border border-[#dfc078] rounded-xl px-3.5 py-2 text-sm text-slate-700"
+                      className="w-full bg-white border border-brand-line rounded-xl px-3.5 py-2 text-sm text-slate-700"
                     />
                   </div>
                 </div>
               ) : (
                 <div className="space-y-1.5">
                   <div className="flex flex-wrap items-baseline gap-2">
-                    <span className="text-lg font-extrabold text-[#0d2247]">
+                    <span className="text-lg font-extrabold text-brand">
                       {currentYearData.theme || '—'}
                     </span>
                     {currentYearData.bibleReference && (
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#0d2247] text-white text-xs font-bold">
+                      <span className="px-2.5 py-0.5 rounded-full bg-brand text-white text-xs font-bold">
                         {currentYearData.bibleReference}
                       </span>
                     )}
@@ -378,7 +378,7 @@ export default function Plans() {
                         setEditingActivityId(null);
                         setEditActivityDraft(null);
                       }}
-                      className={`px-4 py-2 rounded-xl text-sm font-extrabold transition flex items-center gap-2 border ${isSelected ? 'bg-[#0d2247] text-white border-[#0d2247] shadow-xs' : 'bg-[#f8fafd] hover:bg-[#eef3fa] text-[#0d2247] border-[#dce3f0]'}`}
+                      className={`px-4 py-2 rounded-xl text-sm font-extrabold transition flex items-center gap-2 border ${isSelected ? 'bg-brand text-white border-brand shadow-xs' : 'bg-[#f8fafd] hover:bg-[#eef3fa] text-brand border-[#dce3f0]'}`}
                     >
                       <span>{qKey}</span>
                       <span
@@ -401,7 +401,7 @@ export default function Plans() {
                   />
                   <button
                     type="submit"
-                    className="px-3 py-1.5 bg-[#f4f6fa] hover:bg-[#e6ecf6] text-[#0d2247] border border-[#cbd5e6] text-sm font-bold rounded-lg"
+                    className="px-3 py-1.5 bg-[#f4f6fa] hover:bg-[#e6ecf6] text-brand border border-[#cbd5e6] text-sm font-bold rounded-lg"
                   >
                     + Quarter
                   </button>
@@ -412,7 +412,7 @@ export default function Plans() {
             <div className="border border-[#dce3f0] rounded-2xl p-5 bg-[#f9fbfe] space-y-5">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 bg-white border border-[#dce3f0] rounded-2xl p-4">
                 <div className="lg:col-span-8 space-y-1.5">
-                  <label className="block text-xs font-extrabold uppercase tracking-wider text-[#0d2247]">
+                  <label className="block text-xs font-extrabold uppercase tracking-wider text-brand">
                     {activeQuarterKey} Driving Team (Multiple Names / Leads)
                   </label>
                   {canEditModule('plansAndNotices') ? (
@@ -422,10 +422,10 @@ export default function Plans() {
                       defaultValue={activeQuarterData.team || ''}
                       onBlur={(e) => handleUpdateQuarterTeam(e.target.value)}
                       placeholder={`Type team members or lead driving ${activeQuarterKey}...`}
-                      className="w-full px-3.5 py-2 text-sm font-semibold text-[#0d2247] border border-[#cbd5e6] rounded-xl bg-[#fcfdfe] leading-relaxed"
+                      className="w-full px-3.5 py-2 text-sm font-semibold text-brand border border-[#cbd5e6] rounded-xl bg-[#fcfdfe] leading-relaxed"
                     />
                   ) : (
-                    <div className="p-3 rounded-xl bg-[#f8fafd] border border-[#e3e9f3] text-sm font-semibold text-[#0d2247] whitespace-pre-line min-h-[72px]">
+                    <div className="p-3 rounded-xl bg-[#f8fafd] border border-[#e3e9f3] text-sm font-semibold text-brand whitespace-pre-line min-h-[72px]">
                       {activeQuarterData.team || 'Unassigned'}
                     </div>
                   )}
@@ -437,7 +437,7 @@ export default function Plans() {
                   <div className="grid grid-cols-3 gap-2 text-center">
                     <div className="bg-white border border-[#dce3f0] rounded-lg p-2">
                       <div className="text-xs text-slate-500">Activities</div>
-                      <div className="text-lg font-extrabold text-[#0d2247]">{quarterActivities.length}</div>
+                      <div className="text-lg font-extrabold text-brand">{quarterActivities.length}</div>
                     </div>
                     <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-2">
                       <div className="text-xs text-emerald-700">Executed</div>
@@ -455,12 +455,12 @@ export default function Plans() {
                   onSubmit={handleAddQuarterActivity}
                   className="bg-white border border-[#dce3f0] rounded-2xl p-4 space-y-3"
                 >
-                  <div className="text-sm font-bold text-[#0d2247]">
+                  <div className="text-sm font-bold text-brand">
                     Add New Activity to {activeQuarterKey}
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
                     <div className="lg:col-span-5">
-                      <label className="block text-xs font-semibold text-[#0d2247] mb-1">Activity</label>
+                      <label className="block text-xs font-semibold text-brand mb-1">Activity</label>
                       <input
                         type="text"
                         value={newActivityForm.activity}
@@ -471,7 +471,7 @@ export default function Plans() {
                       />
                     </div>
                     <div className="lg:col-span-3">
-                      <label className="block text-xs font-semibold text-[#0d2247] mb-1">Date</label>
+                      <label className="block text-xs font-semibold text-brand mb-1">Date</label>
                       <input
                         type="text"
                         value={newActivityForm.date}
@@ -481,7 +481,7 @@ export default function Plans() {
                       />
                     </div>
                     <div className="lg:col-span-2">
-                      <label className="block text-xs font-semibold text-[#0d2247] mb-1">Target</label>
+                      <label className="block text-xs font-semibold text-brand mb-1">Target</label>
                       <input
                         type="text"
                         value={newActivityForm.target}
@@ -493,14 +493,14 @@ export default function Plans() {
                     <div className="lg:col-span-2">
                       <button
                         type="submit"
-                        className="w-full px-4 py-2 bg-[#0d2247] hover:bg-[#163466] text-white text-sm font-bold rounded-lg transition"
+                        className="w-full px-4 py-2 bg-brand hover:bg-brand-dark text-white text-sm font-bold rounded-lg transition"
                       >
                         + Add
                       </button>
                     </div>
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#0d2247] mb-1">
+                    <label className="block text-xs font-semibold text-brand mb-1">
                       Activity Description / Notes (up to ~3 lines)
                     </label>
                     <textarea
@@ -517,7 +517,7 @@ export default function Plans() {
               )}
 
               <div className="bg-white border border-[#dce3f0] rounded-2xl overflow-hidden">
-                <div className="px-4 py-3 bg-[#0d2247] text-white flex flex-wrap items-center justify-between gap-2 text-sm">
+                <div className="px-4 py-3 bg-brand text-white flex flex-wrap items-center justify-between gap-2 text-sm">
                   <span className="font-bold">
                     {activePlanYear} • {activeQuarterKey} Activities
                     {activeQuarterData.team ? ` — ${activeQuarterData.team.replace(/\n+/g, ', ')}` : ''}
@@ -541,9 +541,9 @@ export default function Plans() {
                       return (
                         <div key={item.id} className="p-4 hover:bg-[#f8fafd] transition">
                           {isEditingThis ? (
-                            <div className="bg-[#fef9ea] border border-[#f2d488] rounded-xl p-4 space-y-3">
+                            <div className="bg-brand-light border border-brand-line rounded-xl p-4 space-y-3">
                               <div className="flex items-center justify-between">
-                                <span className="text-xs font-extrabold uppercase tracking-wider text-[#8a5d05]">
+                                <span className="text-xs font-extrabold uppercase tracking-wider text-brand-link">
                                   Editing Activity #{idx + 1} ({activeQuarterKey})
                                 </span>
                                 <button
@@ -611,7 +611,7 @@ export default function Plans() {
                                 <button
                                   type="button"
                                   onClick={handleSaveEditedActivity}
-                                  className="inline-flex items-center gap-1 px-4 py-1.5 bg-[#0d2247] hover:bg-[#163466] text-white text-sm font-bold rounded-lg"
+                                  className="inline-flex items-center gap-1 px-4 py-1.5 bg-brand hover:bg-brand-dark text-white text-sm font-bold rounded-lg"
                                 >
                                   <Check className="w-4 h-4" />
                                   Save Activity
@@ -622,19 +622,19 @@ export default function Plans() {
                             <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
                               <div className="space-y-1.5 flex-1">
                                 <div className="flex flex-wrap items-center gap-2">
-                                  <span className="px-2 py-0.5 rounded bg-[#eef2f9] text-[#0d2247] text-xs font-extrabold">
+                                  <span className="px-2 py-0.5 rounded bg-[#eef2f9] text-brand text-xs font-extrabold">
                                     #{idx + 1}
                                   </span>
-                                  <h4 className="text-base font-bold text-[#0d2247] break-words">
+                                  <h4 className="text-base font-bold text-brand break-words">
                                     {item.activity}
                                   </h4>
                                 </div>
                                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-600">
                                   <span>
-                                    <strong className="text-[#0d2247]">Date:</strong> {item.date || '—'}
+                                    <strong className="text-brand">Date:</strong> {item.date || '—'}
                                   </span>
                                   <span>
-                                    <strong className="text-[#0d2247]">Target:</strong> {item.target || '—'}
+                                    <strong className="text-brand">Target:</strong> {item.target || '—'}
                                   </span>
                                 </div>
                                 <div className="mt-1.5 p-2.5 rounded-xl bg-[#f8fafd] border border-[#e6ecf6] text-sm text-slate-700 leading-relaxed line-clamp-3 min-h-[60px]">
@@ -680,7 +680,7 @@ export default function Plans() {
                                     <button
                                       type="button"
                                       onClick={() => handleStartEditActivity(item)}
-                                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#f4f6fa] hover:bg-[#e6ecf6] text-[#0d2247] border border-[#cbd5e6]"
+                                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#f4f6fa] hover:bg-[#e6ecf6] text-brand border border-[#cbd5e6]"
                                     >
                                       <Edit3 className="w-3.5 h-3.5" />
                                       Edit

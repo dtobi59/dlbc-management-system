@@ -100,13 +100,13 @@ export default function PeopleTable({ directorySubTab, setDirectorySubTab, start
         <div className="flex items-center gap-2">
           <button
             onClick={() => setDirectorySubTab('Worker')}
-            className={`px-4 py-2 rounded-xl text-sm font-extrabold transition ${directorySubTab === 'Worker' ? 'bg-[#0d2247] text-white shadow-xs' : 'bg-[#f4f6fa] text-[#0d2247] hover:bg-[#e6ecf6]'}`}
+            className={`px-4 py-2 rounded-xl text-sm font-extrabold transition ${directorySubTab === 'Worker' ? 'bg-brand text-white shadow-xs' : 'bg-[#f4f6fa] text-brand hover:bg-[#e6ecf6]'}`}
           >
             Workers Directory ({workersCount})
           </button>
           <button
             onClick={() => setDirectorySubTab('Member')}
-            className={`px-4 py-2 rounded-xl text-sm font-extrabold transition ${directorySubTab === 'Member' ? 'bg-[#0d2247] text-white shadow-xs' : 'bg-[#f4f6fa] text-[#0d2247] hover:bg-[#e6ecf6]'}`}
+            className={`px-4 py-2 rounded-xl text-sm font-extrabold transition ${directorySubTab === 'Member' ? 'bg-brand text-white shadow-xs' : 'bg-[#f4f6fa] text-brand hover:bg-[#e6ecf6]'}`}
           >
             Members Directory ({membersCount})
           </button>
@@ -114,7 +114,7 @@ export default function PeopleTable({ directorySubTab, setDirectorySubTab, start
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={exportDirectoryCsv}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold bg-[#f4f6fa] hover:bg-[#e6ecf6] text-[#0d2247] border border-[#cbd5e6]"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold bg-[#f4f6fa] hover:bg-[#e6ecf6] text-brand border border-[#cbd5e6]"
           >
             <Download className="w-4 h-4" />
             CSV
@@ -168,7 +168,7 @@ export default function PeopleTable({ directorySubTab, setDirectorySubTab, start
                       />
                     ) : (
                       <div>
-                        <div className="font-bold text-[#0d2247]">{person.fullName}</div>
+                        <div className="font-bold text-brand">{person.fullName}</div>
                         <div className="text-xs text-slate-500">{person.units.join(' • ')}</div>
                       </div>
                     )}
@@ -256,14 +256,14 @@ export default function PeopleTable({ directorySubTab, setDirectorySubTab, start
                       <select
                         value={person.category}
                         onChange={(e) => handleToggleCategory(person.id, e.target.value)}
-                        className={`px-2.5 py-1 rounded text-xs font-bold border ${person.category === 'Worker' ? 'bg-[#fef9ea] text-[#8a5d05] border-[#f2d488]' : 'bg-[#eef2f9] text-[#0d2247] border-[#cbd5e6]'}`}
+                        className={`px-2.5 py-1 rounded text-xs font-bold border ${person.category === 'Worker' ? 'bg-brand-light text-brand-link border-brand-line' : 'bg-[#eef2f9] text-brand border-[#cbd5e6]'}`}
                       >
                         <option value="Worker">Worker</option>
                         <option value="Member">Member</option>
                       </select>
                     ) : (
                       <span
-                        className={`px-2.5 py-1 rounded text-xs font-bold border inline-block ${person.category === 'Worker' ? 'bg-[#fef9ea] text-[#8a5d05] border-[#f2d488]' : 'bg-[#eef2f9] text-[#0d2247] border-[#cbd5e6]'}`}
+                        className={`px-2.5 py-1 rounded text-xs font-bold border inline-block ${person.category === 'Worker' ? 'bg-brand-light text-brand-link border-brand-line' : 'bg-[#eef2f9] text-brand border-[#cbd5e6]'}`}
                       >
                         {person.category}
                       </span>
@@ -296,7 +296,7 @@ export default function PeopleTable({ directorySubTab, setDirectorySubTab, start
                               setEditingPersonId(person.id);
                               setEditPersonDraft({ ...person });
                             }}
-                            className="px-2.5 py-1 bg-[#f4f6fa] hover:bg-[#e6ecf6] text-[#0d2247] border border-[#cbd5e6] rounded text-xs font-semibold"
+                            className="px-2.5 py-1 bg-[#f4f6fa] hover:bg-[#e6ecf6] text-brand border border-[#cbd5e6] rounded text-xs font-semibold"
                           >
                             Edit
                           </button>

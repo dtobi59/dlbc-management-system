@@ -248,7 +248,7 @@ export default function Attendance() {
         <div className="bg-white border border-[#dce3f0] rounded-2xl p-5 shadow-xs space-y-4">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-3 border-b border-[#e3e9f3]">
             <div>
-              <h4 className="font-bold text-[#0d2247] text-base">
+              <h4 className="font-bold text-brand text-base">
                 Attendance Explorer ({attendance.length} total session{attendance.length === 1 ? '' : 's'}{' '}
                 logged)
               </h4>
@@ -260,14 +260,14 @@ export default function Attendance() {
               <button
                 type="button"
                 onClick={() => setAttBrowseMode('date')}
-                className={`px-3.5 py-1.5 rounded-lg text-sm font-bold transition ${attBrowseMode === 'date' ? 'bg-[#0d2247] text-white' : 'text-[#0d2247]'}`}
+                className={`px-3.5 py-1.5 rounded-lg text-sm font-bold transition ${attBrowseMode === 'date' ? 'bg-brand text-white' : 'text-brand'}`}
               >
                 By Date
               </button>
               <button
                 type="button"
                 onClick={() => setAttBrowseMode('month')}
-                className={`px-3.5 py-1.5 rounded-lg text-sm font-bold transition ${attBrowseMode === 'month' ? 'bg-[#0d2247] text-white' : 'text-[#0d2247]'}`}
+                className={`px-3.5 py-1.5 rounded-lg text-sm font-bold transition ${attBrowseMode === 'month' ? 'bg-brand text-white' : 'text-brand'}`}
               >
                 By Month
               </button>
@@ -276,7 +276,7 @@ export default function Attendance() {
 
           {attendance.length === 0 ? (
             <div className="py-10 text-center border border-dashed border-[#cdd7e8] rounded-xl bg-[#f8fafd]">
-              <p className="text-sm font-semibold text-[#0d2247]">
+              <p className="text-sm font-semibold text-brand">
                 No service attendance records logged yet.
               </p>
             </div>
@@ -291,7 +291,7 @@ export default function Attendance() {
                     key={dt}
                     type="button"
                     onClick={() => setSelectedAttDate(dt)}
-                    className={`px-3.5 py-1.5 rounded-xl text-sm font-bold border transition ${dt === activeAttDate ? 'bg-[#0d2247] text-white border-[#0d2247]' : 'bg-[#f8fafd] text-[#0d2247] border-[#dce3f0]'}`}
+                    className={`px-3.5 py-1.5 rounded-xl text-sm font-bold border transition ${dt === activeAttDate ? 'bg-brand text-white border-brand' : 'bg-[#f8fafd] text-brand border-[#dce3f0]'}`}
                   >
                     {dt}{' '}
                     <span className="text-xs opacity-75">
@@ -310,7 +310,7 @@ export default function Attendance() {
                       <th className="py-2.5 px-3">Youth (B/G)</th>
                       <th className="py-2.5 px-3">Children (B/G)</th>
                       <th className="py-2.5 px-3">Visitors (M/F)</th>
-                      <th className="py-2.5 px-3 font-bold text-[#0d2247]">Total</th>
+                      <th className="py-2.5 px-3 font-bold text-brand">Total</th>
                       {canViewOfferings && <th className="py-2.5 px-3">Offering</th>}
                       <th className="py-2.5 px-3">Recorded By</th>
                       {canEditModule('attendance') && <th className="py-2.5 px-3 text-right">Actions</th>}
@@ -332,7 +332,7 @@ export default function Attendance() {
                           (Number(editAttDraft.visitorMale) || 0) +
                           (Number(editAttDraft.visitorFemale) || 0);
                         return (
-                          <tr key={rec.id} className="bg-[#fef9ea]">
+                          <tr key={rec.id} className="bg-brand-light">
                             <td className="py-2.5 px-2">
                               <LocationSelect
                                 locations={knownLocations}
@@ -447,7 +447,7 @@ export default function Attendance() {
                                 />
                               </div>
                             </td>
-                            <td className="py-2.5 px-3 font-extrabold text-[#0d2247]">{draftTotal}</td>
+                            <td className="py-2.5 px-3 font-extrabold text-brand">{draftTotal}</td>
                             {canViewOfferings && (
                               <td className="py-2.5 px-2">
                                 <input
@@ -498,7 +498,7 @@ export default function Attendance() {
                       }
                       return (
                         <tr key={rec.id} className="hover:bg-[#f8fafd]">
-                          <td className="py-2.5 px-3 font-semibold text-[#0d2247]">{rec.location || '—'}</td>
+                          <td className="py-2.5 px-3 font-semibold text-brand">{rec.location || '—'}</td>
                           <td className="py-2.5 px-3">{rec.serviceType}</td>
                           <td className="py-2.5 px-3 whitespace-nowrap">
                             {c.adults} ({c.adultMale}M/{c.adultFemale}F)
@@ -512,7 +512,7 @@ export default function Attendance() {
                           <td className="py-2.5 px-3 whitespace-nowrap">
                             {c.visitors} ({c.visitorMale}M/{c.visitorFemale}F)
                           </td>
-                          <td className="py-2.5 px-3 font-extrabold text-[#0d2247]">{c.total}</td>
+                          <td className="py-2.5 px-3 font-extrabold text-brand">{c.total}</td>
                           {canViewOfferings && (
                             <td className="py-2.5 px-3 font-mono">
                               {rec.offeringPln ? `${rec.offeringPln} PLN` : '—'}
@@ -524,7 +524,7 @@ export default function Attendance() {
                               <button
                                 type="button"
                                 onClick={() => handleStartEditAttendance(rec)}
-                                className="px-2.5 py-1 rounded bg-[#f4f6fa] hover:bg-[#e6ecf6] text-[#0d2247] border border-[#cbd5e6] text-xs font-semibold"
+                                className="px-2.5 py-1 rounded bg-[#f4f6fa] hover:bg-[#e6ecf6] text-brand border border-[#cbd5e6] text-xs font-semibold"
                               >
                                 Edit
                               </button>
@@ -555,7 +555,7 @@ export default function Attendance() {
                     key={mo}
                     type="button"
                     onClick={() => setSelectedAttMonth(mo)}
-                    className={`px-3.5 py-1.5 rounded-xl text-sm font-bold border transition ${mo === activeAttMonth ? 'bg-[#0d2247] text-white border-[#0d2247]' : 'bg-[#f8fafd] text-[#0d2247] border-[#dce3f0]'}`}
+                    className={`px-3.5 py-1.5 rounded-xl text-sm font-bold border transition ${mo === activeAttMonth ? 'bg-brand text-white border-brand' : 'bg-[#f8fafd] text-brand border-[#dce3f0]'}`}
                   >
                     {mo}{' '}
                     <span className="text-xs opacity-75">
@@ -567,7 +567,7 @@ export default function Attendance() {
               <div className="overflow-x-auto border border-[#dce3f0] rounded-xl">
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
-                    <tr className="border-b border-[#dce3f0] text-slate-500 bg-[#fef9ea]">
+                    <tr className="border-b border-[#dce3f0] text-slate-500 bg-brand-light">
                       <th className="py-2.5 px-3">Location</th>
                       <th className="py-2.5 px-3">Service Type</th>
                       <th className="py-2.5 px-3">Sessions</th>
@@ -575,21 +575,21 @@ export default function Attendance() {
                       <th className="py-2.5 px-3">Youth</th>
                       <th className="py-2.5 px-3">Children</th>
                       <th className="py-2.5 px-3">Visitors</th>
-                      <th className="py-2.5 px-3 font-bold text-[#0d2247]">Monthly Total</th>
+                      <th className="py-2.5 px-3 font-bold text-brand">Monthly Total</th>
                       <th className="py-2.5 px-3 font-bold text-emerald-800">Avg / Service</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 bg-white">
                     {monthRollupByGroup.map((row) => (
                       <tr key={row.key} className="hover:bg-[#f8fafd]">
-                        <td className="py-2.5 px-3 font-semibold text-[#0d2247]">{row.location}</td>
+                        <td className="py-2.5 px-3 font-semibold text-brand">{row.location}</td>
                         <td className="py-2.5 px-3">{row.serviceType}</td>
                         <td className="py-2.5 px-3">{row.sessions}</td>
                         <td className="py-2.5 px-3 font-bold">{row.adults}</td>
                         <td className="py-2.5 px-3 font-bold text-emerald-800">{row.youths}</td>
                         <td className="py-2.5 px-3 font-bold text-blue-800">{row.children}</td>
                         <td className="py-2.5 px-3 font-bold text-purple-800">{row.visitors}</td>
-                        <td className="py-2.5 px-3 font-extrabold text-[#0d2247]">{row.total}</td>
+                        <td className="py-2.5 px-3 font-extrabold text-brand">{row.total}</td>
                         <td className="py-2.5 px-3 font-bold text-emerald-700">
                           {row.sessions ? (row.total / row.sessions).toFixed(1) : 0}
                         </td>

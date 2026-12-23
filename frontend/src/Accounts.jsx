@@ -1,3 +1,4 @@
+import ChurchLogo from './shared/ChurchLogo';
 import React, { useEffect, useState } from 'react';
 import { api, supabase } from './api';
 
@@ -8,7 +9,7 @@ const grants = {
 };
 const roles = { public_member: 'Public member', usher_entry: 'Usher / Data Entry', full_access: 'Full Access', head_pastor: 'Head Pastor' };
 const field = 'block w-full border border-slate-300 rounded-lg p-2 mt-1 bg-white';
-const button = 'rounded-lg bg-[#0d2247] text-white px-4 py-2 font-semibold disabled:opacity-50';
+const button = 'rounded-lg bg-brand text-white px-4 py-2 font-semibold disabled:opacity-50';
 const card = 'bg-white border rounded-xl p-5 space-y-4 shadow-sm';
 
 export function PasswordSetup({session, mode, leave}) {
@@ -32,6 +33,7 @@ export function PasswordSetup({session, mode, leave}) {
   }
   return <main className="max-w-md mx-auto px-4 py-16">
     <form className={card} onSubmit={submit}>
+      <ChurchLogo />
       <h1 className="text-xl font-bold">{mode === 'invite' ? 'Set your first password' : 'Reset your password'}</h1>
       <p>DLBC Poland · {session.user.email}</p>
       <p>Use at least 12 characters.</p>

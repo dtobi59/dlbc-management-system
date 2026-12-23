@@ -1,3 +1,4 @@
+import ChurchLogo from './shared/ChurchLogo';
 import React, { useState, useEffect, useRef } from 'react';
 import { supabase, recovery, linkError } from './api';
 import { PortalProvider } from './app/PortalContext';
@@ -29,7 +30,7 @@ export default function App() {
       setNotice('Sign-out could not be confirmed. Clear site data before leaving this device.');
     }
   };
-  if (session === undefined) return <div className="p-8">Loading portal...</div>;
+  if (session === undefined) return <div className="loading"><ChurchLogo /><p role="status">Loading portal...</p></div>;
   return (
     <PortalProvider
       key={session?.user.id || 'public'}

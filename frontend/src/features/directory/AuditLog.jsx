@@ -9,8 +9,8 @@ export default function AuditLog() {
     <div className="bg-white border border-[#dce3f0] rounded-2xl p-5 shadow-xs space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-[#e3e9f3]">
         <div>
-          <h3 className="font-bold text-[#0d2247] text-lg flex items-center gap-2">
-            <History className="w-5 h-5 text-[#0d2247]" />
+          <h3 className="font-bold text-brand text-lg flex items-center gap-2">
+            <History className="w-5 h-5 text-brand" />
             Head Pastor Change Activity Log ({activityLog.length})
           </h3>
           <p className="text-sm text-slate-500">
@@ -78,16 +78,16 @@ export default function AuditLog() {
                       {entry.timestamp}
                     </td>
                     <td className="py-2.5 px-3 whitespace-nowrap">
-                      <div className="font-bold text-[#0d2247]">{entry.actorName}</div>
+                      <div className="font-bold text-brand">{entry.actorName}</div>
                       <div className="text-xs text-slate-500">{entry.actorRoleLabel}</div>
                     </td>
                     <td className="py-2.5 px-3 whitespace-nowrap">
-                      <span className="px-2 py-0.5 rounded bg-[#eef2f9] text-[#0d2247] text-xs font-bold">
+                      <span className="px-2 py-0.5 rounded bg-[#eef2f9] text-brand text-xs font-bold">
                         {entry.action}
                       </span>
                     </td>
                     <td className="py-2.5 px-3">
-                      <div className="font-bold text-[#0d2247]">{entry.targetLabel}</div>
+                      <div className="font-bold text-brand">{entry.targetLabel}</div>
                       <div className="text-xs text-slate-500">{entry.moduleName}</div>
                     </td>
                     <td className="py-2.5 px-3 text-slate-700">{entry.details}</td>

@@ -45,7 +45,7 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: linear-gradient(90deg, #112d48 0%, #112d4880 60%, transparent);
+    background: linear-gradient(90deg, #203e62 0%, #203e6280 60%, transparent);
   }
   .topbar {
     padding: 0 14px;
@@ -86,12 +86,12 @@
   .welcome:before {
     background:
       linear-gradient(
-        #102c47 0%,
-        #102c47 calc(100% - 203px),
-        #102c4799 calc(100% - 144px),
+        #203e62 0%,
+        #203e62 calc(100% - 203px),
+        #203e6299 calc(100% - 144px),
         transparent calc(100% - 75px)
       ),
-      linear-gradient(90deg, #102c47c9, transparent);
+      linear-gradient(90deg, #203e62c9, transparent);
   }
   .welcome-copy {
     max-width: 100%;
@@ -113,7 +113,7 @@
     gap: 5px;
   }
   .hero-actions button + button {
-    background: #193952;
+    background: #203e62;
   }
   .topbar h1 {
     font-size: 15px;
@@ -164,7 +164,7 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: linear-gradient(90deg, #112d48 0%, #112d4880 54%, transparent);
+    background: linear-gradient(90deg, #203e62 0%, #203e6280 54%, transparent);
   }
 }
 
@@ -191,7 +191,7 @@
 }
 .settings-row summary::marker,
 .feature summary::marker {
-  color: #387776;
+  color: #245783;
 }
 #directory-list {
   scroll-margin: 100px;
@@ -200,7 +200,7 @@
   text-decoration-thickness: 2px;
 }
 .feature input[type='checkbox'] {
-  accent-color: #196761;
+  accent-color: #245783;
 }
 .feature :where(input[type='checkbox'], input[type='radio']) {
   width: 16px;
@@ -219,9 +219,9 @@
   }
   .welcome::before {
     background: linear-gradient(
-      #102c47 0%,
-      #102c47 calc(100% - 205px),
-      #102c4766 calc(100% - 143px),
+      #203e62 0%,
+      #203e62 calc(100% - 205px),
+      #203e6266 calc(100% - 143px),
       transparent calc(100% - 84px)
     );
   }

@@ -114,8 +114,8 @@ export default function Notices() {
       <div className="bg-white border border-[#dce3f0] rounded-2xl p-5 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div className="flex items-center gap-2">
-            <Bell className="w-5 h-5 text-[#b47b08]" />
-            <h3 className="font-bold text-[#0d2247] text-lg">Notice board</h3>
+            <Bell className="w-5 h-5 text-brand-link" />
+            <h3 className="font-bold text-brand text-lg">Notice board</h3>
           </div>
           {availableYears.length > 0 && (
             <div className="flex items-center gap-2">
@@ -151,7 +151,7 @@ export default function Notices() {
                 />
                 <button
                   type="submit"
-                  className="px-3.5 py-1.5 bg-[#0d2247] hover:bg-[#163466] text-white text-sm font-bold rounded-lg"
+                  className="px-3.5 py-1.5 bg-brand hover:bg-brand-dark text-white text-sm font-bold rounded-lg"
                 >
                   + Create Year
                 </button>
@@ -169,7 +169,7 @@ export default function Notices() {
                   onSubmit={handleAddNotice}
                   className="bg-[#f8fafd] border border-[#dce3f0] rounded-xl p-4 mb-5 space-y-3"
                 >
-                  <div className="text-sm font-bold text-[#0d2247]">
+                  <div className="text-sm font-bold text-brand">
                     Post New Announcement to {activePlanYear} Notice Board
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -215,7 +215,7 @@ export default function Notices() {
                   />
                   <button
                     type="submit"
-                    className="px-4 py-2 bg-[#0d2247] hover:bg-[#163466] text-white text-sm font-semibold rounded-lg"
+                    className="px-4 py-2 bg-brand hover:bg-brand-dark text-white text-sm font-semibold rounded-lg"
                   >
                     Publish Notice
                   </button>
@@ -238,10 +238,10 @@ export default function Notices() {
                     return (
                       <div
                         key={notice.id}
-                        className="border-2 border-[#eab308] bg-[#fef9ea] rounded-xl p-4 space-y-3"
+                        className="border-2 border-brand-link bg-brand-light rounded-xl p-4 space-y-3"
                       >
                         <div className="flex items-center justify-between">
-                          <span className="text-xs font-extrabold uppercase tracking-wider text-[#8a5d05]">
+                          <span className="text-xs font-extrabold uppercase tracking-wider text-brand-link">
                             Editing Announcement
                           </span>
                           <button
@@ -313,7 +313,7 @@ export default function Notices() {
                           <button
                             type="button"
                             onClick={handleSaveEditedNotice}
-                            className="inline-flex items-center gap-1 px-4 py-1.5 bg-[#0d2247] hover:bg-[#163466] text-white text-sm font-bold rounded-lg"
+                            className="inline-flex items-center gap-1 px-4 py-1.5 bg-brand hover:bg-brand-dark text-white text-sm font-bold rounded-lg"
                           >
                             <Check className="w-4 h-4" />
                             Save Notice
@@ -332,7 +332,7 @@ export default function Notices() {
                         <div>
                           <div className="flex items-center gap-2">
                             <span
-                              className={`px-2.5 py-0.5 rounded text-xs font-bold uppercase ${notice.priority === 'Urgent' ? 'bg-red-100 text-red-700' : 'bg-[#e8effa] text-[#0d2247]'}`}
+                              className={`px-2.5 py-0.5 rounded text-xs font-bold uppercase ${notice.priority === 'Urgent' ? 'bg-red-100 text-red-700' : 'bg-[#e8effa] text-brand'}`}
                             >
                               {notice.priority}
                             </span>
@@ -341,14 +341,14 @@ export default function Notices() {
                               {notice.audience ? ` • ${notice.audience}` : ''}
                             </span>
                           </div>
-                          <h4 className="font-bold text-[#0d2247] text-base mt-1">{notice.title}</h4>
+                          <h4 className="font-bold text-brand text-base mt-1">{notice.title}</h4>
                         </div>
                         {canEditModule('plansAndNotices') && (
                           <div className="flex items-center gap-1">
                             <button
                               type="button"
                               onClick={() => handleStartEditNotice(notice)}
-                              className="text-slate-400 hover:text-[#0d2247] p-1"
+                              className="text-slate-400 hover:text-brand p-1"
                               title="Edit notice"
                             >
                               <Edit3 className="w-4 h-4" />

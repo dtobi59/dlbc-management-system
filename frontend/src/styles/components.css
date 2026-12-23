@@ -18,7 +18,7 @@
 }
 .overview h3 svg,
 .upcoming h3 > svg {
-  color: #176965;
+  color: #346693;
 }
 .upcoming h3 {
   margin-bottom: 15px;
@@ -59,8 +59,8 @@
   padding-bottom: 0;
 }
 .service-line > svg {
-  background: #e8f3f0;
-  color: #207168;
+  background: #e4f4ff;
+  color: #275a88;
   padding: 10px;
   width: 40px;
   height: 40px;
@@ -68,8 +68,8 @@
   flex: none;
 }
 .service-line:nth-child(even) > svg {
-  background: #fff3dd;
-  color: #956119;
+  background: #ffedf0;
+  color: #a52c3b;
 }
 .empty-notices {
   padding: 48px 10px;
@@ -82,8 +82,8 @@
   padding: 17px;
   width: 68px;
   height: 68px;
-  color: #327778;
-  background: #edf6f5;
+  color: #315981;
+  background: #eaf5fd;
   border-radius: 50%;
   margin-bottom: 6px;
 }
@@ -113,8 +113,8 @@
 .feature :is(input, textarea, select):focus,
 .login input:focus {
   outline: none;
-  border-color: #298381;
-  box-shadow: 0 0 0 3px #29838122;
+  border-color: #3476aa;
+  box-shadow: 0 0 0 3px #3476aa22;
 }
 .feature :is(input, textarea)::placeholder {
   color: #70808c;
@@ -162,12 +162,6 @@
 }
 .feature .font-extrabold {
   font-weight: 750;
-}
-.feature [class*='bg-[#0d2247]']:not([class*='hover:bg-[#0d2247]']) {
-  background-color: var(--ink);
-}
-.feature [class*='bg-[#fef9ea]'] {
-  background-color: #fff8e9;
 }
 .feature button[type='submit'] {
   min-height: 40px;

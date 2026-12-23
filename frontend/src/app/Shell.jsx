@@ -1,3 +1,4 @@
+import ChurchLogo from '../shared/ChurchLogo';
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import {
   LayoutDashboard,
@@ -12,7 +13,6 @@ import {
   LogIn,
   LogOut,
   RefreshCw,
-  Church,
   Globe2,
   Check,
   ArrowRight,
@@ -66,9 +66,7 @@ function Navigation({ items, current, navigate, close }) {
   return (
     <>
       <div className="brand">
-        <div className="emblem">
-          <Church size={27} strokeWidth={1.6} />
-        </div>
+        <ChurchLogo />
         <div>
           DLBC Poland<small>Church portal</small>
         </div>
@@ -162,7 +160,7 @@ export default function Shell() {
   if (!snapshot)
     return (
       <div className="loading">
-        <Church size={40} />
+        <ChurchLogo />
         <strong>DLBC Poland</strong>
         {serverError ? (
           <>
@@ -204,6 +202,7 @@ export default function Shell() {
           <button className="menu-toggle" onClick={() => setDrawer(true)} aria-label="Open menu">
             <Menu />
           </button>
+          <ChurchLogo className="mobile-logo" />
           <h1 tabIndex={-1} ref={title}>
             {current.label}
           </h1>

@@ -86,6 +86,10 @@ for (const width of [390, 1440]) {
     await page.route('**/test-api/users', (r) => r.fulfill({ json: [] }));
     await page.goto('/');
     await expect(page.getByText('Choir rehearsal')).toBeVisible();
+    const logo = page.locator('.church-logo:visible').first();
+    await expect(logo).toBeVisible();
+    await logo.evaluate(img => img.decode());
+    await expect(logo).toHaveAttribute('alt', 'Deeper Life Bible Church');
     await page.evaluate(() => document.fonts.ready);
     await page.locator('.landscape').evaluate((img) => img.decode());
     await page.screenshot({ path: info.outputPath('overview.png') });

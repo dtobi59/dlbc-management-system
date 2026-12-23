@@ -7,3 +7,11 @@
 @import './styles/components.css';
 @import './styles/feedback.css';
 @import './styles/responsive.css';
+
+@theme {
+  --color-brand: #284b72;
+  --color-brand-dark: #1d385a;
+  --color-brand-light: #eaf5fd;
+  --color-brand-line: #b7d6ed;
+  --color-brand-link: #245783;
+}

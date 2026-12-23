@@ -42,14 +42,14 @@ export default function Services() {
     <>
       <div className="bg-white border border-[#dce3f0] rounded-2xl p-5 shadow-xs">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="font-bold text-[#0d2247] text-base flex items-center gap-2">
-            <Clock3 className="w-4 h-4 text-[#b47b08]" />
+          <h3 className="font-bold text-brand text-base flex items-center gap-2">
+            <Clock3 className="w-4 h-4 text-brand-link" />
             Weekly services
           </h3>
           {canEditModule('plansAndNotices') && !isEditingServices && (
             <button
               onClick={startEditingServices}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#f4f6fa] hover:bg-[#e6ecf6] text-[#0d2247] border border-[#cbd5e6] transition"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#f4f6fa] hover:bg-[#e6ecf6] text-brand border border-[#cbd5e6] transition"
             >
               <Edit3 className="w-3.5 h-3.5" />
               Edit
@@ -60,9 +60,9 @@ export default function Services() {
         {canEditModule('plansAndNotices') && isEditingServices ? (
           <form onSubmit={handleSaveServices} className="space-y-3">
             {servicesDraft.map((svc, idx) => (
-              <div key={svc.id} className="p-3 rounded-xl bg-[#fef9ea] border border-[#f2d488] space-y-2">
+              <div key={svc.id} className="p-3 rounded-xl bg-brand-light border border-brand-line space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#8a5d05]">
+                  <span className="text-xs font-bold uppercase tracking-wider text-brand-link">
                     Service #{idx + 1}
                   </span>
                   <button
@@ -109,7 +109,7 @@ export default function Services() {
               </button>
               <button
                 type="submit"
-                className="inline-flex items-center gap-1 px-3.5 py-1.5 bg-[#0d2247] hover:bg-[#163466] text-white text-sm font-bold rounded-lg"
+                className="inline-flex items-center gap-1 px-3.5 py-1.5 bg-brand hover:bg-brand-dark text-white text-sm font-bold rounded-lg"
               >
                 <Check className="w-4 h-4" />
                 Save Changes
@@ -125,7 +125,7 @@ export default function Services() {
                 <div key={svc.id} className="service-line">
                   <Clock3 size={18} />
                   <div>
-                    <div className="font-bold text-[#0d2247]">{svc.name}</div>
+                    <div className="font-bold text-brand">{svc.name}</div>
                     <div className="text-slate-600 mt-0.5">{svc.schedule}</div>
                   </div>
                 </div>

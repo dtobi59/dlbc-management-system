@@ -15,10 +15,10 @@ export default function RosterBuilder({
   setRosterDraft,
 }) {
   return (
-    <div className="bg-white border-2 border-[#eab308] rounded-2xl p-5 shadow-md space-y-4">
+    <div className="bg-white border-2 border-brand-link rounded-2xl p-5 shadow-md space-y-4">
       <div className="flex items-center justify-between border-b border-slate-200 pb-3">
         <div>
-          <h4 className="font-bold text-[#0d2247] text-base">
+          <h4 className="font-bold text-brand text-base">
             {editingRosterId ? 'Edit Ministering Roster' : 'Build Service / Program Roster'}
           </h4>
           <p className="text-sm text-slate-500">
@@ -37,7 +37,7 @@ export default function RosterBuilder({
       <form onSubmit={handleSaveRoster} className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label className="block text-sm font-semibold text-[#0d2247] mb-1">Service / Program Name</label>
+            <label className="block text-sm font-semibold text-brand mb-1">Service / Program Name</label>
             <input
               type="text"
               list="dlbc-service-types-list"
@@ -45,12 +45,12 @@ export default function RosterBuilder({
               placeholder="Type service or program name..."
               value={rosterDraft.serviceType}
               onChange={(e) => setRosterDraft({ ...rosterDraft, serviceType: e.target.value })}
-              className="w-full px-3 py-2 text-sm font-bold border border-slate-300 rounded-lg bg-[#fef9ea]"
+              className="w-full px-3 py-2 text-sm font-bold border border-slate-300 rounded-lg bg-brand-light"
               required
             />
           </div>
           <div>
-            <label className="block text-sm font-semibold text-[#0d2247] mb-1">Date</label>
+            <label className="block text-sm font-semibold text-brand mb-1">Date</label>
             <input
               type="date"
               value={rosterDraft.date}
@@ -60,7 +60,7 @@ export default function RosterBuilder({
             />
           </div>
           <div>
-            <label className="block text-sm font-semibold text-[#0d2247] mb-1">Location</label>
+            <label className="block text-sm font-semibold text-brand mb-1">Location</label>
             <LocationSelect
               locations={knownLocations}
               value={rosterDraft.location}
@@ -73,13 +73,13 @@ export default function RosterBuilder({
 
         <div className="space-y-2 bg-[#f8fafd] border border-[#dce3f0] rounded-xl p-4">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-bold text-[#0d2247]">
+            <span className="text-sm font-bold text-brand">
               Program Line-Up & Assigned Ministers / Workers
             </span>
             <button
               type="button"
               onClick={handleAddDraftSlot}
-              className="inline-flex items-center gap-1 px-3 py-1 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg text-xs font-semibold text-[#0d2247]"
+              className="inline-flex items-center gap-1 px-3 py-1 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg text-xs font-semibold text-brand"
             >
               <Plus className="w-3.5 h-3.5" />
               Add Program Slot
@@ -134,7 +134,7 @@ export default function RosterBuilder({
           </button>
           <button
             type="submit"
-            className="px-5 py-2 bg-[#0d2247] hover:bg-[#163466] text-white text-sm font-bold rounded-lg"
+            className="px-5 py-2 bg-brand hover:bg-brand-dark text-white text-sm font-bold rounded-lg"
           >
             {editingRosterId ? 'Save Updated Roster' : 'Publish Roster'}
           </button>

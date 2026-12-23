@@ -72,7 +72,7 @@ export default function Newcomers() {
     <>
       <div className="space-y-6">
         <div className="bg-white border border-[#dce3f0] rounded-2xl p-5 shadow-xs">
-          <h3 className="font-bold text-[#0d2247] text-lg mb-1">Register First-Timer / Newcomer</h3>
+          <h3 className="font-bold text-brand text-lg mb-1">Register First-Timer / Newcomer</h3>
           <p className="text-sm text-slate-500 mb-4">
             Active view displays newcomers by selected Month or Quarter; older records can be archived safely.
           </p>
@@ -81,7 +81,7 @@ export default function Newcomers() {
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end"
           >
             <div>
-              <label className="block text-sm font-semibold text-[#0d2247] mb-1">Full Name</label>
+              <label className="block text-sm font-semibold text-brand mb-1">Full Name</label>
               <input
                 type="text"
                 value={ncForm.fullName}
@@ -92,7 +92,7 @@ export default function Newcomers() {
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-[#0d2247] mb-1">Phone Number</label>
+              <label className="block text-sm font-semibold text-brand mb-1">Phone Number</label>
               <input
                 type="text"
                 value={ncForm.phone}
@@ -102,7 +102,7 @@ export default function Newcomers() {
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-[#0d2247] mb-1">Location</label>
+              <label className="block text-sm font-semibold text-brand mb-1">Location</label>
               <LocationSelect
                 locations={knownLocations}
                 value={ncForm.location}
@@ -112,7 +112,7 @@ export default function Newcomers() {
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-[#0d2247] mb-1">Visit Date</label>
+              <label className="block text-sm font-semibold text-brand mb-1">Visit Date</label>
               <input
                 type="date"
                 value={ncForm.visitDate}
@@ -122,7 +122,7 @@ export default function Newcomers() {
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-[#0d2247] mb-1">Follow-Up Worker</label>
+              <label className="block text-sm font-semibold text-brand mb-1">Follow-Up Worker</label>
               <input
                 type="text"
                 value={ncForm.assignedFollowUp}
@@ -133,7 +133,7 @@ export default function Newcomers() {
             </div>
             <button
               type="submit"
-              className="px-4 py-2 bg-[#0d2247] hover:bg-[#163466] text-white text-sm font-semibold rounded-lg"
+              className="px-4 py-2 bg-brand hover:bg-brand-dark text-white text-sm font-semibold rounded-lg"
             >
               + Save Newcomer
             </button>
@@ -145,19 +145,19 @@ export default function Newcomers() {
             <div className="flex flex-wrap items-center gap-2">
               <button
                 onClick={() => setNcViewMode('month')}
-                className={`px-3.5 py-1.5 rounded-lg text-sm font-bold ${ncViewMode === 'month' ? 'bg-[#0d2247] text-white' : 'bg-[#f4f6fa] text-[#0d2247]'}`}
+                className={`px-3.5 py-1.5 rounded-lg text-sm font-bold ${ncViewMode === 'month' ? 'bg-brand text-white' : 'bg-[#f4f6fa] text-brand'}`}
               >
                 Monthly View
               </button>
               <button
                 onClick={() => setNcViewMode('quarter')}
-                className={`px-3.5 py-1.5 rounded-lg text-sm font-bold ${ncViewMode === 'quarter' ? 'bg-[#0d2247] text-white' : 'bg-[#f4f6fa] text-[#0d2247]'}`}
+                className={`px-3.5 py-1.5 rounded-lg text-sm font-bold ${ncViewMode === 'quarter' ? 'bg-brand text-white' : 'bg-[#f4f6fa] text-brand'}`}
               >
                 Quarterly View
               </button>
               <button
                 onClick={() => setNcViewMode('archived')}
-                className={`px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-1.5 ${ncViewMode === 'archived' ? 'bg-[#9a6b06] text-white' : 'bg-[#fef9ea] text-[#8a5d05] border border-[#f2d488]'}`}
+                className={`px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-1.5 ${ncViewMode === 'archived' ? 'bg-brand-link text-white' : 'bg-brand-light text-brand-link border border-brand-line'}`}
               >
                 <Archive className="w-4 h-4" />
                 Archived Vault ({archivedNewcomersCount})
@@ -209,7 +209,7 @@ export default function Newcomers() {
                 <tbody className="divide-y divide-slate-100">
                   {visibleNewcomers.map((nc) => (
                     <tr key={nc.id} className="hover:bg-[#f8fafd]">
-                      <td className="py-2.5 font-bold text-[#0d2247]">{nc.fullName}</td>
+                      <td className="py-2.5 font-bold text-brand">{nc.fullName}</td>
                       <td className="py-2.5 font-mono">{nc.phone}</td>
                       <td className="py-2.5">{nc.location || '—'}</td>
                       <td className="py-2.5">{nc.visitDate}</td>
@@ -219,7 +219,7 @@ export default function Newcomers() {
                         <td className="py-2.5 text-right space-x-2">
                           <button
                             onClick={() => toggleArchiveNewcomer(nc.id)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#fef9ea] hover:bg-[#fef0c7] text-[#8a5d05] border border-[#f2d488] text-xs font-semibold"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-brand-light hover:bg-brand-light text-brand-link border border-brand-line text-xs font-semibold"
                           >
                             {nc.archived ? (
                               <RotateCcw className="w-3.5 h-3.5" />

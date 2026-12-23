@@ -160,7 +160,7 @@ export default function PersonForm({ loginTarget, setLoginTarget, setDirectorySu
     <div className="bg-white border border-[#dce3f0] rounded-2xl p-5 shadow-xs">
       <div className="flex items-center justify-between mb-3">
         <div>
-          <h3 className="font-bold text-[#0d2247] text-lg">
+          <h3 className="font-bold text-brand text-lg">
             {loginTarget
               ? 'Set up worker login for ' + loginTarget.fullName
               : canInvite
@@ -173,7 +173,7 @@ export default function PersonForm({ loginTarget, setLoginTarget, setDirectorySu
               : 'Members are added without a portal login.'}
           </p>
         </div>
-        <a className="text-sm font-bold text-teal-800 underline" href="#directory-list">
+        <a className="text-sm font-bold text-brand-link underline" href="#directory-list">
           Browse directory
         </a>
       </div>
@@ -192,19 +192,19 @@ export default function PersonForm({ loginTarget, setLoginTarget, setDirectorySu
         {!loginTarget && (
           <>
             <div>
-              <label className="block text-sm font-semibold text-[#0d2247] mb-1">Classification</label>
+              <label className="block text-sm font-semibold text-brand mb-1">Classification</label>
               <select
                 aria-label="Classification"
                 value={addingWorker ? 'Worker' : 'Member'}
                 onChange={(e) => setNewPersonForm({ ...newPersonForm, category: e.target.value })}
-                className="w-full px-3 py-2 text-sm font-bold border border-[#dfc078] rounded-lg bg-[#fef9ea]"
+                className="w-full px-3 py-2 text-sm font-bold border border-brand-line rounded-lg bg-brand-light"
               >
                 {canInvite && <option value="Worker">Worker</option>}
                 <option value="Member">Member</option>
               </select>
             </div>
             <div>
-              <label className="block text-sm font-semibold text-[#0d2247] mb-1">Full Name</label>
+              <label className="block text-sm font-semibold text-brand mb-1">Full Name</label>
               <input
                 type="text"
                 maxLength={100}
@@ -216,7 +216,7 @@ export default function PersonForm({ loginTarget, setLoginTarget, setDirectorySu
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-[#0d2247] mb-1">Phone Number</label>
+              <label className="block text-sm font-semibold text-brand mb-1">Phone Number</label>
               <input
                 type="text"
                 placeholder="Type phone number..."
@@ -227,7 +227,7 @@ export default function PersonForm({ loginTarget, setLoginTarget, setDirectorySu
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-[#0d2247] mb-1">Location</label>
+              <label className="block text-sm font-semibold text-brand mb-1">Location</label>
               <LocationSelect
                 locations={knownLocations}
                 value={newPersonForm.location}
@@ -237,7 +237,7 @@ export default function PersonForm({ loginTarget, setLoginTarget, setDirectorySu
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-sm font-semibold text-[#0d2247] mb-1">Home Address</label>
+              <label className="block text-sm font-semibold text-brand mb-1">Home Address</label>
               <input
                 type="text"
                 placeholder="Type home address..."
@@ -248,7 +248,7 @@ export default function PersonForm({ loginTarget, setLoginTarget, setDirectorySu
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-[#0d2247] mb-1">
+              <label className="block text-sm font-semibold text-brand mb-1">
                 Emergency Contact (Who to Contact)
               </label>
               <input
@@ -261,7 +261,7 @@ export default function PersonForm({ loginTarget, setLoginTarget, setDirectorySu
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-[#0d2247] mb-1">
+              <label className="block text-sm font-semibold text-brand mb-1">
                 Emergency Contact Number
               </label>
               <input
@@ -274,7 +274,7 @@ export default function PersonForm({ loginTarget, setLoginTarget, setDirectorySu
               />
             </div>
             <div className="sm:col-span-3">
-              <label className="block text-sm font-semibold text-[#0d2247] mb-1">
+              <label className="block text-sm font-semibold text-brand mb-1">
                 Ministry Units / Fellowship Group (comma-separated)
               </label>
               <input
@@ -342,7 +342,7 @@ export default function PersonForm({ loginTarget, setLoginTarget, setDirectorySu
         <div className="flex items-end">
           <button
             type="submit"
-            className="w-full px-4 py-2 bg-[#0d2247] hover:bg-[#163466] text-white text-sm font-semibold rounded-lg"
+            className="w-full px-4 py-2 bg-brand hover:bg-brand-dark text-white text-sm font-semibold rounded-lg"
           >
             {addingWorker
               ? existingLogin

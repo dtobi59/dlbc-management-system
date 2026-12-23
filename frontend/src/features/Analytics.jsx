@@ -174,8 +174,8 @@ export default function Analytics() {
         <div className="bg-white border border-[#dce3f0] rounded-2xl p-5 shadow-xs space-y-4">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
             <div>
-              <h3 className="font-bold text-[#0d2247] text-lg flex items-center gap-2">
-                <TrendingUp className="w-5 h-5 text-[#9a6b06]" />
+              <h3 className="font-bold text-brand text-lg flex items-center gap-2">
+                <TrendingUp className="w-5 h-5 text-brand-link" />
                 Growth & Service Analytics
               </h3>
               <p className="text-sm text-slate-500">
@@ -192,7 +192,7 @@ export default function Analytics() {
                 aria-label="Chart type"
                 value={analyticsChartType}
                 onChange={(e) => setAnalyticsChartType(e.target.value)}
-                className="w-full px-3 py-2 text-sm font-bold border border-[#dfc078] rounded-xl bg-[#fef9ea] text-[#0d2247]"
+                className="w-full px-3 py-2 text-sm font-bold border border-brand-line rounded-xl bg-brand-light text-brand"
               >
                 <option value="trend">Attendance trends</option>
                 <option value="cohort_stack">Monthly breakdown</option>
@@ -207,7 +207,7 @@ export default function Analytics() {
               <select
                 value={analyticsMetric}
                 onChange={(e) => setAnalyticsMetric(e.target.value)}
-                className="w-full px-3 py-2 text-sm font-semibold border border-slate-300 rounded-xl bg-[#f8fafd] text-[#0d2247]"
+                className="w-full px-3 py-2 text-sm font-semibold border border-slate-300 rounded-xl bg-[#f8fafd] text-brand"
               >
                 <option value="total">Total Attendance</option>
                 <option value="maleTotal">All Male</option>
@@ -238,7 +238,7 @@ export default function Analytics() {
                 placeholder="Type service to filter..."
                 value={analyticsServiceFilter}
                 onChange={(e) => setAnalyticsServiceFilter(e.target.value)}
-                className="w-full px-3 py-2 text-sm font-semibold border border-slate-300 rounded-xl bg-[#f8fafd] text-[#0d2247]"
+                className="w-full px-3 py-2 text-sm font-semibold border border-slate-300 rounded-xl bg-[#f8fafd] text-brand"
               />
             </div>
             <div>
@@ -250,7 +250,7 @@ export default function Analytics() {
                 filter
                 value={analyticsLocation}
                 onChange={(e) => setAnalyticsLocation(e.target.value)}
-                className="w-full px-3 py-2 text-sm font-semibold border border-slate-300 rounded-xl bg-[#f8fafd] text-[#0d2247]"
+                className="w-full px-3 py-2 text-sm font-semibold border border-slate-300 rounded-xl bg-[#f8fafd] text-brand"
               />
             </div>
           </div>
@@ -258,17 +258,17 @@ export default function Analytics() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
             <div className="p-3 rounded-xl bg-[#f8fafd] border border-[#dce3f0]">
               <div className="text-xs text-slate-500">Matching Sessions</div>
-              <div className="text-xl font-extrabold text-[#0d2247]">{filteredAttendance.length}</div>
+              <div className="text-xl font-extrabold text-brand">{filteredAttendance.length}</div>
             </div>
             <div className="p-3 rounded-xl bg-[#f8fafd] border border-[#dce3f0]">
               <div className="text-xs text-slate-500">Average per Service</div>
-              <div className="text-xl font-extrabold text-[#0d2247]">
+              <div className="text-xl font-extrabold text-brand">
                 {avgSelectedMetric} {analyticsMetric === 'offeringPln' ? 'PLN' : ''}
               </div>
             </div>
             <div className="p-3 rounded-xl bg-[#f8fafd] border border-[#dce3f0]">
               <div className="text-xs text-slate-500">Highest Recorded Peak</div>
-              <div className="text-xl font-extrabold text-[#9a6b06]">
+              <div className="text-xl font-extrabold text-brand-link">
                 {peakSelectedMetric} {analyticsMetric === 'offeringPln' ? 'PLN' : ''}
               </div>
             </div>
@@ -286,7 +286,7 @@ export default function Analytics() {
         {filteredAttendance.length === 0 ? (
           <div className="bg-white border border-dashed border-[#cdd7e8] rounded-2xl p-12 text-center">
             <BarChart3 className="w-8 h-8 text-slate-400 mx-auto mb-2" />
-            <h4 className="font-bold text-[#0d2247] text-base">No attendance data matches this filter yet</h4>
+            <h4 className="font-bold text-brand text-base">No attendance data matches this filter yet</h4>
           </div>
         ) : (
           <div className="bg-white border border-[#dce3f0] rounded-2xl p-6 shadow-xs">

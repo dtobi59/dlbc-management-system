@@ -3,7 +3,7 @@
   align-items: center;
   padding: clamp(28px, 3.35vw, 62px);
   min-height: clamp(268px, 22vw, 380px);
-  background: #102c47 right center/cover no-repeat;
+  background: #203e62 right center/cover no-repeat;
   color: #fff;
   border-radius: 21px;
   overflow: hidden;
@@ -17,7 +17,7 @@
   display: flex;
   font-size: 11px;
   letter-spacing: 1.55px;
-  color: var(--gold);
+  color: var(--sky);
   margin: 0 0 15px;
 }
 .welcome h2,
@@ -36,16 +36,16 @@
   flex-wrap: wrap;
 }
 .hero-actions button {
-  background: var(--gold);
-  color: #142f46;
+  background: var(--accent);
+  color: white;
   border: 1px solid transparent;
 }
 .hero-actions button:hover {
-  background: #ffe5af;
+  background: var(--accent-hover);
 }
 .hero-actions button + button {
   color: white;
-  background: #10293e55;
+  background: #203e6255;
   border-color: #ffffff60;
 }
 .hero-actions button + button:hover {
@@ -86,5 +86,5 @@
 }
 .metrics svg {
   width: 19px;
-  color: #237877;
+  color: #346693;
 }
